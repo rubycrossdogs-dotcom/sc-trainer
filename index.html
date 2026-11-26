@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SC 科目A-2 トレーナー</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#d9480f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic&family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet" crossorigin="anonymous">
+<style>
+/* VOICE everyday study tool: calm, exact, no decoration
+   IDEA the IPA answer sheet, vermilion-ruled, with oval mark bubbles
+   PICTURE the question card itself; on home, a mark-sheet grid of every question filled by its rating
+   COLOUR white paper, near-black ink, mark-sheet vermilion; green / amber / red for the three ratings
+   TYPE BIZ UDPGothic 700 for headings, 400 for text
+   LAYOUT one column up to 760px under a full-width vermilion band; the same column on a phone */
+:root{color-scheme:light;--bg:#ffffff;--card:#ffffff;--soft:#f5f6f8;--ink:#17181b;--mute:#5b6068;--line:#e1e3e7;--mark:#d9480f;--tint:#fff0e8;--ok:#2b8a3e;--okT:#ebfbee;--ng:#c92a2a;--ngT:#fff5f5;--mid:#f0a500;--midT:#fff6db;--midInk:#8a5a00;--onMark:#ffffff;--onOk:#ffffff;--onNg:#ffffff;--onMid:#1b1b1b;--gray:#adb5bd}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--card:light-dark(#ffffff,#1a1d21);--soft:light-dark(#f5f6f8,#20242a);--ink:light-dark(#17181b,#eceef1);--mute:light-dark(#5b6068,#a7acb4);--line:light-dark(#e1e3e7,#30353c);--mark:light-dark(#d9480f,#ff7a45);--tint:light-dark(#fff0e8,#2c1b13);--ok:light-dark(#2b8a3e,#69db7c);--okT:light-dark(#ebfbee,#15291b);--ng:light-dark(#c92a2a,#ff8787);--ngT:light-dark(#fff5f5,#2e1717);--mid:light-dark(#f0a500,#ffb74d);--midT:light-dark(#fff6db,#2e2412);--midInk:light-dark(#8a5a00,#ffcf80);--onMark:light-dark(#ffffff,#1a0d06);--onOk:light-dark(#ffffff,#0f1a12);--onNg:light-dark(#ffffff,#1f0d0d);--onMid:#1b1b1b;--gray:light-dark(#adb5bd,#5c636b)}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+[hidden]{display:none!important}
+.top{background:#d9480f;color:#fff;padding:18px max(5vw,16px) 16px}
+.top h1{margin:0 auto;max-width:760px;font-size:clamp(26px,6vw,36px);line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.top p{margin:4px auto 0;max-width:760px;font-size:14px;opacity:.92}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:0 max(5vw,16px)}
+.tabs div{display:flex;gap:4px;width:100%;max-width:760px}
+.tabs button{flex:1;min-height:48px;border:0;background:none;font-weight:700;font-size:15px;color:var(--mute);border-bottom:3px solid transparent}
+.tabs button[aria-current=page]{color:var(--ink);border-bottom-color:var(--mark)}
+main{max-width:760px;margin:0 auto;padding:20px max(5vw,16px) 64px}
+h2{font-size:20px;line-height:1.3;margin:0 0 10px}
+h3{font-size:16px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.btn.main{background:var(--mark);border-color:var(--mark);color:var(--onMark)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.link{border:0;background:none;color:var(--mark);font-weight:700;padding:8px 4px;min-height:44px}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.big{font-size:clamp(40px,10vw,56px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.today{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.today .big{grid-row:span 2;color:var(--mark)}
+.today .big small{font-size:18px;margin-left:2px}
+.sheet{display:flex;flex-wrap:wrap;gap:18px}
+.sheet section{flex:1 1 300px;max-width:380px}
+.sheet h3{font-size:14px;color:var(--mute);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cellq{position:relative;aspect-ratio:1/1;border-radius:10px;border:2px solid var(--mark);background:var(--card);font-weight:700;font-size:15px;color:var(--mark);display:grid;place-items:center}
+.cellq.s-unrated{background:var(--soft);border-color:var(--gray);color:var(--ink)}
+.cellq.r-good{background:var(--ok);border-color:var(--ok);color:var(--onOk)}
+.cellq.r-mid{background:var(--mid);border-color:var(--mid);color:var(--onMid)}
+.cellq.r-weak{background:var(--ng);border-color:var(--ng);color:var(--onNg)}
+.cellq i{position:absolute;top:4px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.cellq.r-good i,.cellq.r-mid i,.cellq.r-weak i{background:currentColor}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend b{width:14px;height:14px;border-radius:4px;border:2px solid var(--mark);display:inline-block}
+.legend b.s-unrated{background:var(--soft);border-color:var(--gray)}
+.legend b.r-good{background:var(--ok);border-color:var(--ok)}
+.legend b.r-mid{background:var(--mid);border-color:var(--mid)}
+.legend b.r-weak{background:var(--ng);border-color:var(--ng)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:14px}
+.stats div{background:var(--soft);border-radius:10px;padding:8px 12px}
+.stats b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.resume{background:var(--tint);border-color:var(--mark)}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.sw{position:relative;width:52px;height:30px;border-radius:15px;border:0;background:var(--gray);flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true]{background:var(--mark)}
+.sw[aria-checked=true]::after{left:25px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:1.3;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.chip.src{background:var(--tint);color:var(--mark);font-weight:700}
+.chip.r-good{background:var(--okT);color:var(--ok);font-weight:700}
+.chip.r-mid{background:var(--midT);color:var(--midInk);font-weight:700}
+.chip.r-weak{background:var(--ngT);color:var(--ng);font-weight:700}
+.chip.warn{background:var(--ng);color:var(--onNg);font-weight:700}
+.qhead{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:-20px calc(-1 * max(5vw,16px)) 16px;padding:8px max(5vw,16px)}
+.qhead .row{justify-content:space-between;flex-wrap:nowrap}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:6px}
+.bar span{display:block;height:100%;background:var(--mark)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.recl{font-size:14px;color:var(--mute);margin:0 0 12px}
+.stem{font-size:17px;line-height:1.85;margin:0 0 16px;white-space:pre-wrap}
+.thead,.cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.thead{margin:0 0 6px;padding:0 15px 0 59px;font-size:13px;font-weight:700;color:var(--mute);line-height:1.4}
+.chs{display:grid;gap:10px}
+.ch{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;line-height:1.7}
+button.ch:hover{border-color:var(--mark)}
+.bub{flex:none;width:30px;height:38px;border:2px solid var(--mark);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--mark);margin-top:-2px}
+.ch.is-sel .bub{background:var(--mark);color:var(--onMark)}
+.ch.is-ans{border-color:var(--ok);background:var(--okT)}
+.ch.is-ans .bub{background:var(--ok);border-color:var(--ok);color:var(--onOk)}
+.ch.is-ng{border-color:var(--ng);background:var(--ngT)}
+.ch.is-ng .bub{background:var(--ng);border-color:var(--ng);color:var(--onNg)}
+.cb{display:grid;gap:6px;flex:1}
+.ce{font-size:15px;line-height:1.75;border-top:1px dashed var(--line);padding-top:6px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag-ok{background:var(--ok);color:var(--onOk);font-weight:700}
+.tag-ng{background:var(--ng);color:var(--onNg);font-weight:700}
+.res{font-size:20px;font-weight:700;margin:16px 0 10px}
+.res.ok{color:var(--ok)}
+.res.ng{color:var(--ng)}
+.why{background:var(--soft);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.why p{margin:0}
+.rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.rates button{min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.rates button.r-good[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--onOk)}
+.rates button.r-mid[aria-pressed=true]{background:var(--mid);border-color:var(--mid);color:var(--onMid)}
+.rates button.r-weak[aria-pressed=true]{background:var(--ng);border-color:var(--ng);color:var(--onNg)}
+textarea,input[type=search]{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:84px;resize:vertical;margin-top:8px}
+.ask[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fl{margin:14px 0 0}
+.fl h3{font-size:14px;color:var(--mute)}
+.fl .row{gap:6px}
+.fc{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.fc[aria-pressed=true]{background:var(--mark);border-color:var(--mark);color:var(--onMark);font-weight:700}
+.fc em{font-style:normal;opacity:.75;margin-left:4px;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:40px;padding:6px 14px;border:0;background:var(--card);font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.stick{position:sticky;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line);margin:14px calc(-1 * max(5vw,16px)) 0;padding:10px max(5vw,16px)}
+.list{display:grid;gap:8px;margin-top:12px}
+.li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.li .no{font-weight:700;color:var(--mark);font-size:14px;white-space:nowrap}
+.li .tx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.6}
+.li .row{grid-column:2;gap:6px}
+.li .ox{font-weight:700;font-size:18px;width:1.4em;text-align:center}
+.mtop{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:-20px calc(-1 * max(5vw,16px)) 16px;padding:8px max(5vw,16px);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.timer{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer.low{color:var(--mark)}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-top:16px}
+.pal button{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.pal button.done{background:var(--tint);border-color:var(--mark);color:var(--mark)}
+.pal button.cur{outline:3px solid var(--ink);outline-offset:1px}
+.score{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
+.score .big{font-size:clamp(56px,14vw,80px)}
+.pass{font-weight:700;font-size:18px;padding:2px 12px;border-radius:999px}
+.pass.y{background:var(--ok);color:var(--onOk)}
+.pass.n{background:var(--ng);color:var(--onNg)}
+.hb{display:grid;grid-template-columns:minmax(7em,auto) minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px;margin-top:10px}
+.hb .tr{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.hb .tr span{display:block;height:100%;background:var(--mark)}
+.hb .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hist{display:grid;gap:6px;margin-top:8px}
+.hist div{display:flex;justify-content:space-between;gap:10px;font-size:15px;border-bottom:1px solid var(--line);padding:6px 0}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:10px 0;min-height:44px}
+.radio input{width:20px;height:20px;margin-top:4px;accent-color:var(--mark)}
+.modal{position:fixed;inset:0;z-index:20;background:rgb(0 0 0 / .45);display:grid;place-items:center;padding:16px}
+.modal .card{max-width:420px;width:100%;margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.stem u{text-decoration-thickness:2px;text-underline-offset:4px}
+.tblw{overflow-x:auto;margin:0 0 16px}
+table.qt{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+table.qt caption{text-align:left;font-weight:700;padding:0 0 4px}
+table.qt th,table.qt td{border:1px solid var(--mute);padding:6px 14px;text-align:center;white-space:nowrap}
+table.qt thead th{border-bottom:4px double var(--mute)}
+.code{background:var(--soft);border-radius:10px;padding:12px 14px;margin:0 0 16px;overflow-x:auto}
+.code .ttl{font-weight:700;margin-bottom:4px}
+.code pre{margin:0;font:15px/1.7 "BIZ UDGothic",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.chw{position:relative}
+.chw .ch{padding-right:76px}
+.zb{position:absolute;top:10px;right:10px;min-height:40px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:700}
+.cimg{display:block;width:100%;max-width:300px;height:auto;background:#fff;border-radius:6px;border:1px solid var(--line)}
+.qfig{position:relative;margin:0 0 16px}
+.qfig img{display:block;max-width:100%;height:auto;background:#fff;border-radius:6px}
+.zoom{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column}
+.zbar{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.zbody{flex:1;overflow:auto;padding:16px;display:grid;place-items:center}
+.zbody img{width:100%;max-width:900px;height:auto;background:#fff}
+.zbody.big{place-items:start}
+.zbody.big img{width:220%;max-width:none}
+.loading{padding:40px 0;color:var(--mute)}
+.sec{margin:26px 0 8px}
+.ehead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.exam .bar{margin:8px 0 14px}
+.ebody{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px 20px;align-items:start}
+.side{display:grid;gap:8px;align-content:start}
+.side .btn{width:100%}
+.side .link{justify-self:start}
+.counts{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;color:var(--mute);margin:0 0 4px}
+@media (max-width:600px){.ebody{grid-template-columns:minmax(0,1fr)}}
+footer{font-size:13px;color:var(--mute);line-height:1.6;margin-top:28px}
+@media (max-width:420px){.thead{padding:0 11px 0 49px}.ch{gap:10px;padding:12px 10px}.bub{width:28px;height:36px}}
+.cells .lb{display:none}
+@media (max-width:600px){.thead.many{display:none}.cells.many{grid-template-columns:auto minmax(0,1fr) !important;gap:2px 10px}.cells.many .lb{display:block;color:var(--mute);font-size:13px;font-weight:700;padding-top:2px}}
+.rtw{overflow-x:auto}
+table.rt{font-size:15px}
+table.rt th,table.rt td{border:0;padding:2px 14px 2px 0;text-align:left}
+table.rt thead th{border-bottom:2px dashed var(--mute)}
+.stackw{display:flex;justify-content:center;margin:0 0 16px}
+.stack{display:grid;border:1px solid var(--mute);min-width:13em;font-size:15px}
+.stack div{padding:6px 20px;text-align:center;border-top:1px solid var(--mute)}
+.stack div:first-child{border-top:0}
+.qlist{margin:0 0 16px;font-size:16px;line-height:1.8}
+.qlist .ttl{font-weight:700}
+.qlist ul{margin:4px 0 0;padding-left:1.3em;list-style-type:"・"}
+.qlist ul.plain{list-style:none;padding-left:0}
+.qlist ul.plain li{padding-left:2.3em;text-indent:-2.3em}
+.qfig figcaption{font-weight:700;margin:0 0 6px}
+table.qt.wrap{width:100%}
+table.qt.wrap th,table.qt.wrap td{white-space:normal;padding:6px 10px}
+table.qt td.l{text-align:left}
+table.qt.wrap .n{white-space:nowrap}
+.qimg{position:relative}
+table.qt td u,table.qt th u{text-decoration-thickness:2px;text-underline-offset:4px}
+details.exam>summary{list-style:none;cursor:pointer;display:block;border-radius:10px}
+details.exam>summary::-webkit-details-marker{display:none}
+details.exam>summary:focus-visible{outline:3px solid var(--mark);outline-offset:4px}
+details.exam .chev{display:inline-block;transition:transform .2s;color:var(--mute);font-size:14px}
+details.exam[open] .chev{transform:rotate(180deg)}
+details.exam:not([open]) .bar{margin-bottom:0}
+.sumr{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;font-size:14px;color:var(--mute);margin-top:4px}
+.sumr .live{color:var(--mark);font-weight:700}
+.sync .row .btn{flex:1 1 210px}
+.sync h3{margin:14px 0 6px}
+.dlg textarea{width:100%;min-height:150px;font-size:13px;line-height:1.5}
+.upd{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;width:min(520px,calc(100% - 24px));display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px rgb(0 0 0 / .18);font-size:15px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>SC 科目A-2 トレーナー</h1>
+<p id="sub">情報処理安全確保支援士 午前Ⅱの過去問</p>
+</header>
+<nav class="tabs" id="tabs"><div>
+<button type="button" data-go="home">ホーム</button>
+<button type="button" data-go="select">問題を選ぶ</button>
+<button type="button" data-go="mock">模試</button>
+</div></nav>
+<main>
+<section id="v-home"><p class="loading">問題を読み込んでいます…</p></section>
+<section id="v-select" hidden>
+<input type="search" id="kw" placeholder="用語で検索（例：DMARC、OAuth）" aria-label="用語で検索">
+<div id="filters"></div>
+<div class="stick"><div class="row" style="justify-content:space-between">
+<div class="row"><span class="seg" id="ord"><button type="button" data-o="no" aria-pressed="true">番号順</button><button type="button" data-o="rnd" aria-pressed="false">ランダム</button></span><button type="button" class="link" id="clr">条件をクリア</button></div>
+<button type="button" class="btn main" id="go">この条件で解く</button>
+</div></div>
+<div class="list" id="slist"></div>
+</section>
+<section id="v-q" hidden></section>
+<section id="v-sum" hidden></section>
+<section id="v-mock" hidden></section>
+<section id="v-mq" hidden></section>
+<section id="v-mres" hidden></section>
+<footer>問題文と正解の出典：独立行政法人情報処理推進機構（IPA）情報処理安全確保支援士試験 午前Ⅱ（<span id="srcs"></span>）。解説とジャンル分けは Claude が作成したもので、IPA によるものではありません。</footer>
+</main>
+<div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mt"><p id="mt" style="margin:0 0 14px"></p><div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="mno">やめる</button><button type="button" class="btn main" id="myes">はい</button></div></div></div>
+<div class="zoom" id="zoom" hidden role="dialog" aria-modal="true" aria-label="図の拡大"><div class="zbar"><button type="button" class="btn" id="zmore">さらに拡大</button><button type="button" class="btn main" id="zclose">閉じる</button></div><div class="zbody" id="zbody"><img id="zimg" alt="拡大した図"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>window.SC_PWA = true;</script>
+<script>
+{
+let EX = [], QS = [];
+const PWA = !!window.SC_PWA;
+const MAJORS = ['セキュリティ','ネットワーク','データベース','システム開発技術','ソフトウェア開発管理技術','サービスマネジメント','システム監査'];
+const MINORS = ['暗号','認証・アクセス制御','攻撃手法','対策技術','運用・脅威情報','規格・ガイドライン・法令'];
+const RATES = [['覚えた','r-good'],['あいまい','r-mid'],['苦手','r-weak']];
+const RC = {'覚えた':'r-good','あいまい':'r-mid','苦手':'r-weak'};
+const MIX = [['セキュリティ',17],['ネットワーク',3],['データベース',1],['システム開発技術',1],['ソフトウェア開発管理技術',1],['サービスマネジメント',1],['システム監査',1]];
+const LS = 'sc-a2-trainer-v1';
+let exIdx = new Map(), G = new Map(), GIDS = [], HAY = new Map();
+const exOf = c => EX.find(e=>e.code===c) || {name:c, short:c};
+const rep = g => G.get(g)[0];
+const vq = (g, ex) => (ex && G.get(g).find(x=>x.exam === ex)) || rep(g);
+function indexData() {
+  exIdx = new Map(EX.map((e,i)=>[e.code,i]));
+  G = new Map();
+  for (const q of QS) { if (!G.has(q.group)) G.set(q.group, []); G.get(q.group).push(q); }
+  for (const l of G.values()) l.sort((a,b)=>exIdx.get(a.exam)-exIdx.get(b.exam) || a.no-b.no);
+  GIDS = [...G.keys()].sort((a,b)=>{const x=rep(a),y=rep(b);return exIdx.get(x.exam)-exIdx.get(y.exam) || x.no-y.no;});
+  HAY = new Map(GIDS.map(g=>[g, G.get(g).map(hay).join(' ')]));
+}
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today = () => ymd(new Date());
+const addDays = (s,n) => { const [y,m,d] = s.split('-').map(Number); return ymd(new Date(y,m-1,d+n)); };
+const md = s => s ? (+s.slice(5,7))+'/'+(+s.slice(8,10)) : '—';
+const srcLabel = q => exOf(q.exam).name+' 問'+q.no;
+const shortLabel = q => exOf(q.exam).short+' 問'+q.no;
+const plain = s => s.replace(/__/g, '');
+function rich(s) { const f = document.createDocumentFragment(); s.split('__').forEach((p, i) => { if (p) f.append(i % 2 ? h('u', null, p) : document.createTextNode(p)); }); return f; }
+function h(tag, a, ...kids) {
+  const el = document.createElement(tag);
+  if (a) for (const [k,v] of Object.entries(a)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) { if (k == null || k === false) continue; el.append(k.nodeType ? k : document.createTextNode(String(k))); }
+  return el;
+}
+
+let prog = {}, settings = {shuffle:true}, session = null, mocks = [], runs = {};
+let db = null, mode = 'local', ready = false, touchedState = false;
+const dirty = new Set();
+function sessOut() { return session && session.scope ? null : session; }
+function loadLocal() {
+  try { const o = JSON.parse(localStorage.getItem(LS) || 'null'); if (o) { prog = o.prog || {}; settings = {...settings, ...(o.settings || {})}; session = o.session || null; mocks = o.mocks || []; runs = o.runs || {}; } } catch (e) {}
+  if (session && session.scope) { runs[session.scope] = session; session = null; }
+}
+function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({prog, settings, session: sessOut(), mocks, runs})); } catch (e) {} }
+const W = new Map();
+function put(path, data) {
+  if (!db) return;
+  let w = W.get(path); if (!w) { w = {busy:false, next:null}; W.set(path, w); }
+  w.next = JSON.parse(JSON.stringify(data));
+  if (!w.busy) flush(path);
+}
+let active = 0; const waiting = [];
+async function slot() { if (active < 4) { active++; return; } await new Promise(r=>waiting.push(r)); active++; }
+function free() { active--; const n = waiting.shift(); if (n) n(); }
+async function flush(path) {
+  const w = W.get(path); if (!w || w.busy || !w.next) return;
+  w.busy = true; await slot(); const body = w.next; w.next = null;
+  try { await db.doc(path).set(body); }
+  catch (e) {
+    if (e && e.code === 'unavailable') { await new Promise(r=>setTimeout(r, 400 + Math.random()*800)); try { await db.doc(path).set(body); } catch (e2) { saveFail(e2); } }
+    else saveFail(e);
+  }
+  free(); w.busy = false; if (w.next) flush(path);
+}
+function saveFail(e) { toast(e && e.code === 'quota_exceeded' ? '保存できる量の上限に達したため、記録を保存できませんでした' : '記録を Claude に保存できませんでした（この端末には残っています）'); }
+function saveProg(g) { if (!ready) dirty.add(g); saveLocal(); put('progress/'+g, prog[g]); }
+function saveState() { if (!ready) touchedState = true; saveLocal(); put('state/app', {settings, session: sessOut(), runs}); }
+function saveMock(m) { saveLocal(); put('mocks/'+m.id, m); }
+
+async function initDb() {
+  if (!(window.claude && typeof window.claude.use === 'function')) { setMode('local'); return; }
+  let ns = null;
+  try { ns = await Promise.race([window.claude.use('db'), new Promise(r=>setTimeout(()=>r(null), 10000))]); } catch (e) { ns = null; }
+  if (!ns) { setMode('local'); return; }
+  setMode('loading');
+  const slow = setTimeout(()=>setMode('slow'), 10000);
+  try {
+    const [ps, st, ms] = await Promise.all([ns.collection('progress').get(), ns.doc('state/app').get(), ns.collection('mocks').get()]);
+    clearTimeout(slow);
+    db = ns;
+    const local = prog, remote = {};
+    for (const d of ps.docs) { const v = d.data(); if (v) remote[d.id] = JSON.parse(JSON.stringify(v)); }
+    if (ps.empty) { prog = local; for (const g of Object.keys(prog)) put('progress/'+g, prog[g]); }
+    else { prog = remote; for (const g of dirty) { if (local[g]) { prog[g] = local[g]; put('progress/'+g, prog[g]); } } }
+    if (st.exists && !touchedState) { const s = st.data() || {}; settings = {...settings, ...(s.settings || {})}; session = s.session ? JSON.parse(JSON.stringify(s.session)) : null; runs = s.runs ? JSON.parse(JSON.stringify(s.runs)) : {}; }
+    else put('state/app', {settings, session: sessOut(), runs});
+    const rm = ms.docs.map(d=>({...JSON.parse(JSON.stringify(d.data() || {})), id:d.id}));
+    if (ms.empty) { for (const m of mocks) put('mocks/'+m.id, m); } else mocks = rm.sort((a,b)=>(b.at||0)-(a.at||0));
+    ready = true; setMode('db'); saveLocal();
+    if (view === 'home' || view === 'select' || view === 'mock') go(view);
+  } catch (e) { clearTimeout(slow); db = null; setMode('local'); }
+}
+function setMode(m) { mode = m; const el = $('#mode'); if (el) el.textContent = modeText(); }
+const modeText = () => mode === 'db' ? '記録は Claude に保存しています。スマホでもパソコンでも同じ記録が使え、質問メモや苦手な問題は Claude も読めます。'
+  : mode === 'loading' ? 'Claude に保存した記録を読み込んでいます…'
+  : mode === 'slow' ? 'Claude の記録にまだつながりません。この端末の記録で表示しています。'
+  : PWA ? '記録はこのスマホの中に保存しています。Claude 版と合わせるときは、下の「Claude 版と記録を合わせる」を使います。'
+  : 'いまは Claude に保存できないため、記録はこの端末のブラウザにだけ残ります。';
+
+const blank = () => ({n:0, ok:0, ng:0, hist:[], last:'', rate:'', due:'', iv:0, pv:0, memo:'', ask:false});
+const lastOk = r => r && r.hist && r.hist.length ? r.hist[r.hist.length-1].r === 1 : null;
+const stat = g => { const r = prog[g]; return !r || !r.n ? 'new' : (r.rate || 'unrated'); };
+const caution = g => { const r = prog[g]; return !!(r && r.n && r.rate === '覚えた' && lastOk(r) === false); };
+const isDue = g => { const r = prog[g]; return !!(r && r.n && r.due && r.due <= today()); };
+function sched(r) {
+  const ok = lastOk(r);
+  const iv = ok === false ? 1 : r.rate === '苦手' ? 1 : r.rate === 'あいまい' ? 3 : r.rate === '覚えた' ? (r.pv >= 14 ? 30 : 14) : 3;
+  r.iv = iv; r.due = addDays(r.last || today(), iv);
+}
+function record(g, pick, ok) {
+  const r = prog[g] || blank();
+  r.n++; if (ok) r.ok++; else r.ng++;
+  r.hist.push({d:today(), r:ok?1:0, p:pick});
+  if (r.hist.length > 30) r.hist = r.hist.slice(-30);
+  r.last = today(); r.pv = r.iv || 0; sched(r); r.t = Date.now();
+  prog[g] = r; saveProg(g);
+}
+function setRate(g, rate) {
+  const r = prog[g] || blank();
+  r.rate = r.rate === rate ? '' : rate;
+  if (r.n) sched(r);
+  r.t = Date.now(); prog[g] = r; saveProg(g);
+}
+let memoT = null;
+function setMemo(g, ask, memo, now) {
+  const r = prog[g] || blank(); r.ask = ask; r.memo = memo; r.t = Date.now(); prog[g] = r;
+  clearTimeout(memoT);
+  if (now) saveProg(g); else memoT = setTimeout(()=>saveProg(g), 800);
+}
+// ---- 記録の書き出し・読み込み（Claude 版とスマホ版で記録を合わせる） ----
+const SYNC = 'sc-a2-sync';
+const fmtAt = ms => { const d = new Date(ms); return (d.getMonth()+1)+'/'+d.getDate()+' '+pad(d.getHours())+':'+pad(d.getMinutes()); };
+function syncNote() { try { return JSON.parse(localStorage.getItem(SYNC) || '{}') || {}; } catch (e) { return {}; } }
+function noteSync(k) { try { const o = syncNote(); o[k] = Date.now(); localStorage.setItem(SYNC, JSON.stringify(o)); } catch (e) {} const el = $('#synclast'); if (el) el.textContent = syncLastText(); }
+function syncLastText() { const o = syncNote(); return '前回：' + (o.out ? '書き出し ' + fmtAt(o.out) : '書き出し なし') + '・' + (o.in ? '読み込み ' + fmtAt(o.in) : '読み込み なし'); }
+function syncText() { return JSON.stringify({app:'sc-a2-trainer', kind:'records', v:1, from: PWA ? 'offline' : 'claude', at: Date.now(), prog, mocks}); }
+const fileName = () => { const d = new Date(); return 'sc-a2-kiroku-' + ymd(d).replace(/-/g, '') + '-' + pad(d.getHours()) + pad(d.getMinutes()) + '.json'; };
+function parseSync(text) {
+  let o = null; try { o = JSON.parse(String(text || '').trim()); } catch (e) { return null; }
+  return o && o.app === 'sc-a2-trainer' && o.prog && typeof o.prog === 'object' && !Array.isArray(o.prog) ? o : null;
+}
+function cleanRec(r) {
+  if (!r || typeof r !== 'object') return null;
+  const b = blank(), o = {...b};
+  for (const k of Object.keys(b)) if (k !== 'hist' && r[k] !== undefined && typeof r[k] === typeof b[k]) o[k] = r[k];
+  o.hist = Array.isArray(r.hist) ? r.hist.filter(x=>x && typeof x === 'object').map(x=>({d:String(x.d || ''), r:x.r ? 1 : 0, p:String(x.p || '')})).slice(-30) : [];
+  if (typeof r.t === 'number' && isFinite(r.t)) o.t = r.t;
+  return o;
+}
+// どちらが新しいか：更新時刻 → 最終学習日 → 解いた回数 の順に比べる
+const stampOf = r => r ? [r.t || 0, r.last || '', r.n || 0] : [-1, '', -1];
+function newer(a, b) { const x = stampOf(a), y = stampOf(b); for (let i = 0; i < 3; i++) { if (x[i] > y[i]) return true; if (x[i] < y[i]) return false; } return false; }
+function planMerge(o) {
+  const changed = [];
+  for (const [g, r] of Object.entries(o.prog)) { const c = cleanRec(r); if (c && newer(c, prog[g])) changed.push([g, c]); }
+  const have = new Set(mocks.map(m=>m.id)), addM = [];
+  for (const m of Array.isArray(o.mocks) ? o.mocks : []) {
+    if (m && typeof m === 'object' && typeof m.id === 'string' && typeof m.at === 'number' && Array.isArray(m.items) && !have.has(m.id)) { addM.push(m); have.add(m.id); }
+  }
+  return {changed, addM};
+}
+function applyMerge(plan) {
+  for (const [g, r] of plan.changed) { prog[g] = r; if (!ready) dirty.add(g); put('progress/'+g, r); }
+  for (const m of plan.addM) { mocks.push(m); put('mocks/'+m.id, m); }
+  mocks.sort((a,b)=>(b.at||0)-(a.at||0));
+  saveLocal();
+}
+async function importText(text) {
+  if (!PWA && (mode === 'loading' || mode === 'slow')) { toast('Claude に保存した記録を読み込んでいるところです。少し待ってから、もう一度読み込んでください'); return; }
+  const o = parseSync(text);
+  if (!o) { toast('このアプリの記録として読み込めませんでした。書き出したファイルか、コピーした記録か確かめてください'); return; }
+  const plan = planMerge(o);
+  const from = o.from === 'offline' ? 'スマホ版' : o.from === 'claude' ? 'Claude 版' : '別の端末';
+  if (!plan.changed.length && !plan.addM.length) { noteSync('in'); toast('この端末の記録のほうが新しいか同じなので、変えるところはありませんでした'); return; }
+  const what = [plan.changed.length ? 'この端末より新しい ' + plan.changed.length + ' 問の記録' : '', plan.addM.length ? 'この端末にない模試 ' + plan.addM.length + ' 回分の結果' : ''].filter(Boolean).join('と');
+  if (!(await ask(from + 'の記録（' + (typeof o.at === 'number' ? fmtAt(o.at) + ' に書き出し' : '書き出した日時は不明') + '）から、' + what + 'を取り込みます。問題ごとに新しいほうの記録を残すので、この端末で解いた新しい記録は消えません。', '取り込む'))) return;
+  applyMerge(plan); noteSync('in');
+  toast(what + 'を取り込みました');
+  if (view === 'home' || view === 'select' || view === 'mock') go(view);
+}
+let dlNs;
+async function getDownloads() {
+  if (PWA || !(window.claude && typeof window.claude.use === 'function')) return null;
+  if (dlNs === undefined) { try { dlNs = await Promise.race([window.claude.use('downloads'), new Promise(r=>setTimeout(()=>r(null), 10000))]); } catch (e) { dlNs = null; } }
+  return dlNs;
+}
+async function exportFile() {
+  const text = syncText(), name = fileName();
+  if (PWA) {
+    const url = URL.createObjectURL(new Blob([text], {type:'application/json'}));
+    const a = h('a', {href:url, download:name, hidden:true}); document.body.append(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 60000);
+    noteSync('out'); toast('「' + name + '」をダウンロードに保存しました'); return;
+  }
+  const dl = dlNs || await getDownloads();
+  if (!dl) { toast('この画面ではファイルに保存できません。「記録をコピー」を使ってください'); return; }
+  try { await dl.save({filename:name, data:text}); noteSync('out'); toast('記録をファイルに書き出しました'); }
+  catch (e) {
+    const c = e && e.code;
+    toast(c === 'declined' ? '書き出しをやめました' : c === 'rate_limited' ? '少し待ってから、もう一度押してください' : 'このアプリではファイルに保存できません。「記録をコピー」を使ってください');
+  }
+}
+async function copyRecords() {
+  const text = syncText();
+  try { await navigator.clipboard.writeText(text); noteSync('out'); toast(PWA ? '記録をコピーしました。Claude 版の「貼り付けて読み込む」で取り込めます' : '記録をコピーしました。スマホ版の「コピーした記録を読み込む」で取り込めます'); }
+  catch (e) { await textDialog('自動でコピーできませんでした。この欄の文字を全部選んでコピーしてください。', text, true); noteSync('out'); }
+}
+function textDialog(title, value, readonly) {
+  return new Promise(res => {
+    const ta = h('textarea', {'aria-label':title, spellcheck:'false'}); ta.value = value || ''; ta.readOnly = !!readonly;
+    const key = e => { if (e.key === 'Escape') close(null); };
+    const close = v => { document.removeEventListener('keydown', key); m.remove(); res(v); };
+    const m = h('div', {class:'modal dlg'}, h('div', {class:'card', role:'dialog', 'aria-modal':'true', 'aria-label':title},
+      h('p', {style:'margin:0 0 8px'}, title), ta,
+      h('div', {class:'row', style:'justify-content:flex-end;margin-top:12px'},
+        h('button', {type:'button', class:'btn', onclick:()=>close(null)}, readonly ? '閉じる' : 'やめる'),
+        readonly ? null : h('button', {type:'button', class:'btn main', onclick:()=>close(ta.value)}, '読み込む'))));
+    document.body.append(m); document.addEventListener('keydown', key);
+    ta.focus(); if (readonly) ta.select();
+  });
+}
+async function pasteImport() {
+  let text = '';
+  if (PWA) { try { text = await navigator.clipboard.readText(); } catch (e) { text = ''; } }
+  if (!parseSync(text)) { const v = await textDialog('コピーした記録を、この欄に貼り付けてください（欄を長押しして「貼り付け」）。', '', false); if (v == null) return; text = v; }
+  importText(text);
+}
+function syncCard() {
+  const other = PWA ? 'Claude 版' : 'スマホ版';
+  const fin = h('input', {type:'file', accept:'.json,application/json,text/plain', hidden:true, 'aria-hidden':'true',
+    onchange: async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) importText(await f.text()); }});
+  const how = PWA
+    ? ['スマホ版の記録を Claude 版へ送るとき：ここで「ファイルに書き出す」を押し、Claude 版の「ファイルから読み込む」でそのファイル（ダウンロードフォルダにあります）を選びます。',
+       'Claude 版の記録を受け取るとき：Claude 版で「記録をコピー」を押し、ここで「コピーした記録を読み込む」を押します。']
+    : ['スマホ版の記録を取り込むとき：スマホ版で「ファイルに書き出す」を押し、ここで「ファイルから読み込む」でそのファイル（ダウンロードフォルダにあります）を選びます。',
+       'ここの記録をスマホ版へ送るとき：ここで「記録をコピー」を押し、スマホ版の「コピーした記録を読み込む」を押します。'];
+  return h('div', {class:'card sync', id:'sync'}, h('h2', null, other + 'と記録を合わせる'),
+    how.map(t=>h('p', {class:'small', style:'margin:0 0 6px'}, t)),
+    h('p', {class:'small mute', style:'margin:0'}, '読み込むときは、問題ごとに新しいほうの記録を残します。どちらで解いた記録も消えず、同じものを 2 回読み込んでも増えません。'),
+    h('h3', null, '書き出す'),
+    h('div', {class:'row'}, PWA ? [h('button', {type:'button', class:'btn main', onclick:exportFile}, 'ファイルに書き出す'), h('button', {type:'button', class:'btn', onclick:copyRecords}, '記録をコピー')]
+                                : [h('button', {type:'button', class:'btn main', onclick:copyRecords}, '記録をコピー'), h('button', {type:'button', class:'btn', onclick:exportFile}, 'ファイルに書き出す')]),
+    h('h3', null, '読み込む'),
+    h('div', {class:'row'}, PWA ? [h('button', {type:'button', class:'btn main', onclick:pasteImport}, 'コピーした記録を読み込む'), h('button', {type:'button', class:'btn', onclick:()=>fin.click()}, 'ファイルから読み込む')]
+                                : [h('button', {type:'button', class:'btn main', onclick:()=>fin.click()}, 'ファイルから読み込む'), h('button', {type:'button', class:'btn', onclick:pasteImport}, '貼り付けて読み込む')]),
+    fin,
+    h('p', {class:'small mute', id:'synclast', style:'margin:10px 0 0'}, syncLastText()));
+}
+// ---- オフライン版（PWA）だけで動く部分 ----
+let instEv = null, wantReload = false;
+const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
+function showUpdate(w) {
+  if ($('#upd')) return;
+  document.body.append(h('div', {class:'upd', id:'upd', role:'status'}, h('span', null, '新しい版（問題や解説の更新）があります'),
+    h('button', {type:'button', class:'btn main', onclick:()=>{ wantReload = true; $('#upd').remove(); w.postMessage('skip'); }}, '更新する')));
+}
+if (PWA) {
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; if (view === 'home') go('home'); });
+  window.addEventListener('appinstalled', () => { instEv = null; toast('ホーム画面にアプリとして入れました'); if (view === 'home') go('home'); });
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      const offer = w => { if (w && navigator.serviceWorker.controller) showUpdate(w); };
+      offer(reg.waiting);
+      reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') offer(w); }); });
+    }).catch(()=>{});
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (wantReload) { wantReload = false; location.reload(); } });
+  }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); } catch (e) {}
+}
+function installCard() {
+  if (!PWA || standalone() || !instEv) return null;
+  return h('div', {class:'card'}, h('h2', null, 'アプリとして入れる'),
+    h('p', {class:'small', style:'margin:0 0 10px'}, 'ホーム画面にアイコンができて、電波がなくても開けるようになります。'),
+    h('button', {type:'button', class:'btn main', onclick: async () => { const e = instEv; if (!e) return; instEv = null; e.prompt(); try { await e.userChoice; } catch (x) {} go('home'); }}, 'インストールする'));
+}
+function order(q) {
+  const ix = [0,1,2,3];
+  if (settings.shuffle && q.shuffle !== false) for (let i = 3; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [ix[i], ix[j]] = [ix[j], ix[i]]; }
+  return ix;
+}
+const shuffleArr = a => { const b = a.slice(); for (let i = b.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+
+function zoom(src) { $('#zimg').src = src; $('#zbody').classList.remove('big'); $('#zmore').textContent = 'さらに拡大'; $('#zoom').hidden = false; $('#zclose').focus(); }
+$('#zclose').addEventListener('click', () => { $('#zoom').hidden = true; });
+$('#zmore').addEventListener('click', () => { const b = $('#zbody'); b.classList.toggle('big'); $('#zmore').textContent = b.classList.contains('big') ? '元の大きさ' : 'さらに拡大'; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#zoom').hidden) $('#zoom').hidden = true; });
+let toastT = null;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), 3200); }
+function ask(msg, yes) {
+  return new Promise(res => {
+    const m = $('#modal'); $('#mt').textContent = msg; $('#myes').textContent = yes || 'はい'; m.hidden = false; $('#myes').focus();
+    const key = e => { if (e.key === 'Escape') done(false); };
+    const done = v => { m.hidden = true; $('#myes').onclick = null; $('#mno').onclick = null; document.removeEventListener('keydown', key); res(v); };
+    $('#myes').onclick = () => done(true); $('#mno').onclick = () => done(false); document.addEventListener('keydown', key);
+  });
+}
+
+let view = 'home';
+const VIEWS = ['home','select','q','sum','mock','mq','mres'];
+function show(v) {
+  view = v;
+  if ((v === 'q' || v === 'mq') && !ready) touchedState = true;
+  for (const n of VIEWS) $('#v-'+n).hidden = n !== v;
+  $('#tabs').hidden = v === 'q' || v === 'mq';
+  const tab = v === 'select' ? 'select' : (v === 'mock' || v === 'mres') ? 'mock' : v === 'home' || v === 'sum' ? 'home' : '';
+  for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-current', b.dataset.go === tab ? 'page' : 'false');
+  window.scrollTo(0, 0);
+}
+function go(v) {
+  if (v === 'home') renderHome();
+  else if (v === 'select') renderSelect();
+  else if (v === 'mock') renderMock();
+  show(v);
+}
+for (const b of document.querySelectorAll('#tabs button')) b.addEventListener('click', () => go(b.dataset.go));
+
+function chipsFor(q) {
+  const c = [h('span', {class:'chip'}, q.major)];
+  for (const m of q.minor) c.push(h('span', {class:'chip'}, m));
+  for (const a of q.also) if (a !== q.major) c.push(h('span', {class:'chip'}, a));
+  return c;
+}
+function recLine(g) {
+  const r = prog[g];
+  if (!r || !r.n) return h('p', {class:'recl'}, 'まだ解いていない問題です');
+  return h('p', {class:'recl'}, 'これまで '+r.n+' 回（正解 '+r.ok+' 回）・最終 '+md(r.last)+'・次の復習 '+md(r.due));
+}
+
+function blockEl(b) {
+  if (b.type === 'table') { const long = t => plain(t).length > 10, wrap = b.head.some(long) || b.rows.some(r=>r.some(long));
+    return h('div', {class:'tblw'}, h('table', {class:'qt'+(wrap ? ' wrap' : '')}, b.caption ? h('caption', null, b.caption) : null, h('thead', null, h('tr', null, b.head.map(c=>h('th', {scope:'col', class: plain(c).length <= 4 ? 'n' : null}, rich(c))))), h('tbody', null, b.rows.map(r=>h('tr', null, r.map(c=>h('td', {class: long(c) ? 'l' : plain(c).length <= 4 ? 'n' : null}, rich(c)))))))); }
+  if (b.type === 'code') return h('div', {class:'code'}, b.title ? h('div', {class:'ttl'}, b.title) : null, h('pre', null, b.text));
+  if (b.type === 'img') return h('figure', {class:'qfig'}, b.caption ? h('figcaption', null, b.caption) : null, h('div', {class:'qimg'}, h('img', {src:b.src, alt:b.alt || '問題の図'}), h('button', {type:'button', class:'zb', onclick:()=>zoom(b.src)}, '拡大')));
+  if (b.type === 'stack') return h('div', {class:'stackw'}, h('div', {class:'stack'}, b.items.map(t=>h('div', null, t))));
+  if (b.type === 'list') return h('div', {class:'qlist'}, b.caption ? h('div', {class:'ttl'}, b.caption) : null, h('ul', {class: b.plain ? 'plain' : null}, b.items.map(t=>h('li', null, rich(t)))));
+  return null;
+}
+function resTable(t) {
+  return h('table', {class:'qt rt'}, h('thead', null, h('tr', null, t.head.map(c=>h('th', {scope:'col'}, c)))), h('tbody', null, t.rows.map(r=>h('tr', null, r.map(c=>h('td', null, c))))));
+}
+function qCard(g, q, st) {
+  const box = h('div');
+  const meta = h('div', {class:'meta'}, h('span', {class:'chip src'}, srcLabel(q)), q.src !== 'past' ? h('span', {class:'chip warn'}, 'オリジナル') : null, st.mode === 'mock' ? null : chipsFor(q));
+  const r = prog[g];
+  if (st.mode !== 'mock') {
+    if (r && r.rate) meta.append(h('span', {class:'chip '+RC[r.rate]}, r.rate));
+    if (caution(g)) meta.append(h('span', {class:'chip warn'}, '要注意'));
+  }
+  box.append(meta);
+  const list = G.get(g);
+  if (list.length > 1) box.append(h('p', {class:'recl'}, 'この問題は '+list.length+' 回出ています（'+list.map(shortLabel).join('、')+'）'));
+  if (st.mode !== 'mock') box.append(recLine(g));
+  box.append(h('p', {class:'stem'}, rich(q.stem)));
+  for (const b of q.blocks || []) { const el = blockEl(b); if (el) box.append(el); }
+  const nc = q.table ? q.table.length : 0, many = nc >= 4, cols = 'grid-template-columns:repeat('+nc+',minmax(0,1fr))';
+  if (q.table) box.append(h('div', {class:'thead'+(many ? ' many' : ''), style:cols, 'aria-hidden':'true'}, q.table.map(t=>h('span', null, t))));
+  const chs = h('div', {class:'chs', role: st.done ? null : 'group', 'aria-label':'選択肢'});
+  for (const ci of st.order) {
+    const c = q.choices[ci];
+    const isAns = c.k === q.ans, isPick = c.k === st.pick;
+    let cls = 'ch';
+    if (st.done) { if (isAns) cls += ' is-ans'; else if (isPick) cls += ' is-ng'; }
+    else if (isPick) cls += ' is-sel';
+    const body = h('span', {class:'cb'});
+    if (c.img) body.append(h('img', {src:c.img, alt:'選択肢の図', class:'cimg'}));
+    else if (c.tbl) body.append(h('span', {class:'rtw'}, resTable(c.tbl)));
+    else if (q.table) body.append(h('span', {class:'cells'+(many ? ' many' : ''), style:cols}, c.t.split('｜').flatMap((t,i)=>[many ? h('span', {class:'lb', 'aria-hidden':'true'}, q.table[i]) : null, h('span', {'aria-label': q.table[i]+' '+t}, t)].filter(Boolean))));
+    else body.append(h('span', null, c.t));
+    if (st.done) {
+      const tg = h('span', {class:'tags'});
+      if (isAns) tg.append(h('span', {class:'chip tag-ok'}, '正解'));
+      if (isPick) tg.append(h('span', {class:'chip '+(isAns?'tag-ok':'tag-ng')}, st.mode === 'review' ? 'あなたの解答' : '選んだ選択肢'));
+      if (tg.childNodes.length) body.prepend(tg);
+      body.append(h('span', {class:'ce'}, c.e));
+    }
+    const bub = h('span', {class:'bub', 'aria-hidden':'true'}, (!st.sh || st.done) ? c.k : '');
+    const row = st.done ? h('div', {class:cls}, bub, body) : h('button', {type:'button', class:cls, 'aria-pressed': isPick ? 'true' : 'false', onclick:()=>st.onPick(c.k)}, bub, body);
+    chs.append(c.img ? h('div', {class:'chw'}, row, h('button', {type:'button', class:'zb', 'aria-label':'この図を拡大', onclick:()=>zoom(c.img)}, '拡大')) : row);
+  }
+  box.append(chs);
+  if (st.done) {
+    const ok = st.pick === q.ans;
+    box.append(h('p', {class:'res '+(ok?'ok':'ng')}, !st.pick ? '未解答でした。正解は「'+q.ans+'」です' : ok ? '正解です' : '不正解でした。正解は「'+q.ans+'」です'));
+    box.append(h('div', {class:'why'}, h('h3', null, '正解の理由'), h('p', null, q.exp)));
+    box.append(rateBox(g), memoBox(g));
+  }
+  return box;
+}
+function rateBox(g) {
+  const wrap = h('div', {class:'card'});
+  const draw = () => {
+    const r = prog[g] || blank();
+    wrap.replaceChildren(
+      h('h3', null, 'この問題の評価'),
+      h('div', {class:'rates'}, RATES.map(([n,c])=>h('button', {type:'button', class:c, 'aria-pressed': r.rate === n ? 'true' : 'false', onclick:()=>{ setRate(g, n); draw(); }}, n))),
+      h('p', {class:'small mute', style:'margin:0'}, r.n ? '次の復習は '+md(r.due)+'（苦手は翌日、あいまいは3日後、覚えたは2週間後。間違えた問題は翌日）' : '評価だけ先に付けることもできます'));
+  };
+  draw();
+  return wrap;
+}
+function memoBox(g) {
+  const r = prog[g] || blank();
+  const ta = h('textarea', {id:'memo-'+g, placeholder:'聞きたいこと（書かなくても大丈夫です）', 'aria-label':'Claude に聞きたいこと'});
+  ta.value = r.memo || '';
+  ta.hidden = !r.ask;
+  const btn = h('button', {type:'button', class:'btn ask', 'aria-pressed': r.ask ? 'true' : 'false'}, 'あとで Claude に聞く');
+  btn.addEventListener('click', () => { const on = btn.getAttribute('aria-pressed') !== 'true'; btn.setAttribute('aria-pressed', on ? 'true' : 'false'); ta.hidden = !on; setMemo(g, on, ta.value, true); if (on) ta.focus(); });
+  ta.addEventListener('input', () => setMemo(g, true, ta.value, false));
+  return h('div', {class:'card'}, h('h3', null, '質問メモ'), h('p', {class:'small mute', style:'margin:0 0 8px'}, '印を付けた問題は、チャットで「質問メモを見て」と送ると Claude が読みに行けます。'), btn, ta);
+}
+
+function confirmDiscard() {
+  if (!session) return Promise.resolve(true);
+  const left = session.mode === 'mock' ? '模試' : '演習（残り '+(session.ids.length - session.i)+' 問）';
+  return ask('途中の'+left+'があります。終わりにして新しく始めますか？', '新しく始める');
+}
+async function startPractice(gids, label) {
+  if (!gids.length) { toast('該当する問題がありません'); return; }
+  if (!(await confirmDiscard())) return;
+  session = {mode:'practice', ids:gids, i:0, done:false, pick:'', order:null, sh:false, label, okc:0, res:[]};
+  saveState(); renderPractice(); show('q');
+}
+function curQ() { const g = session.ids[session.i]; return [g, vq(g, session.scope)]; }
+function leavePractice() { if (session && session.scope) { session = null; saveState(); } go('home'); }
+const KIND = {new:'未着手', all:'通し', weak:'苦手とあいまい'};
+function examGroups(code) { return [...new Set(QS.filter(q=>q.exam === code).sort((a,b)=>a.no-b.no).map(q=>q.group))]; }
+async function startExamRun(code, kind) {
+  const e = exOf(code);
+  let ids = examGroups(code);
+  if (kind === 'new') ids = ids.filter(g=>stat(g) === 'new');
+  if (kind === 'weak') ids = ids.filter(g=>{ const s = stat(g); return s === '苦手' || s === 'あいまい'; });
+  if (!ids.length) { toast('該当する問題がありません'); return; }
+  const r = runs[code];
+  if (r && r.i < r.ids.length && !(await ask(e.name+'の途中の演習（'+KIND[r.kind]+'、残り '+(r.ids.length - r.i)+' 問）があります。終わりにして新しく始めますか？', '新しく始める'))) return;
+  session = {mode:'practice', scope:code, kind, ids, i:0, done:false, pick:'', order:null, sh:false, label:e.name+'・'+KIND[kind], okc:0, res:[]};
+  runs[code] = session; saveState(); renderPractice(); show('q');
+}
+function resumeRun(code) { const r = runs[code]; if (!r) return; session = r; renderPractice(); show('q'); }
+async function dropRun(code) {
+  if (!(await ask(exOf(code).name+'の途中の演習を終わりにしますか？ 解いた問題の記録は残ります。', '終わりにする'))) return;
+  delete runs[code]; saveState(); renderHome();
+}
+function renderPractice() {
+  const v = $('#v-q');
+  if (!session || session.mode !== 'practice') { go('home'); return; }
+  session.ids = session.ids.filter(g=>G.has(g));
+  if (session.i >= session.ids.length) { finishPractice(); return; }
+  const [g, q] = curQ();
+  if (!session.order) { session.order = order(q); session.sh = settings.shuffle && q.shuffle !== false; saveState(); }
+  const n = session.ids.length, i = session.i;
+  const head = h('div', {class:'qhead'},
+    h('div', {class:'row'}, h('strong', null, session.label+'　'+(i+1)+' / '+n), h('button', {type:'button', class:'link', onclick:leavePractice}, '中断する')),
+    h('div', {class:'bar'}, h('span', {style:'width:'+Math.round((i + (session.done?1:0))/n*100)+'%'})));
+  const card = qCard(g, q, {mode:'practice', order:session.order, sh:session.sh, done:session.done, pick:session.pick, onPick:k=>{
+    if (session.done) return;
+    const ok = k === q.ans;
+    session.done = true; session.pick = k; if (ok) session.okc++; session.res.push({g, p:k, ok});
+    record(g, k, ok); saveState(); renderPractice();
+  }});
+  const nextBtn = session.done ? h('button', {type:'button', class:'btn main wide', onclick:()=>{ session.i++; session.done = false; session.pick = ''; session.order = null; saveState(); renderPractice(); window.scrollTo(0,0); }}, i + 1 < n ? '次の問題へ' : '結果を見る') : null;
+  v.replaceChildren(head, card, nextBtn ? h('div', {class:'stick'}, nextBtn) : '');
+}
+function finishPractice() {
+  const s = session; if (s.scope) delete runs[s.scope]; session = null; saveState();
+  const v = $('#v-sum');
+  const wrong = s.res.filter(x=>!x.ok).map(x=>x.g);
+  v.replaceChildren(
+    h('div', {class:'card'}, h('h2', null, s.label+'の結果'),
+      h('div', {class:'score'}, h('span', {class:'big'}, s.okc+' / '+s.res.length), h('span', {class:'mute'}, '問 正解')),
+      h('div', {class:'row', style:'margin-top:14px'},
+        wrong.length ? h('button', {type:'button', class:'btn main', onclick:()=>startPractice(wrong, '間違えた問題')}, '間違えた問題をもう一度（'+wrong.length+'問）') : null,
+        h('button', {type:'button', class:'btn', onclick:()=>go('home')}, 'ホームへ'))),
+    h('div', {class:'list'}, s.res.map(x=>{ const q = vq(x.g, s.scope); return h('button', {type:'button', class:'li', onclick:()=>openReview(x.g, x.p, 'sum', s.scope)},
+      h('span', {class:'ox', style:'color:var(--'+(x.ok?'ok':'ng')+')'}, x.ok ? '○' : '×'), h('span', {class:'tx'}, shortLabel(q)+'　'+plain(q.stem))); })));
+  show('sum');
+}
+let backTo = 'home';
+function openReview(g, pick, from, ex) {
+  backTo = from || 'home';
+  const q = vq(g, ex);
+  const v = $('#v-q');
+  const head = h('div', {class:'qhead'}, h('div', {class:'row'}, h('strong', null, '見直し'), h('button', {type:'button', class:'link', onclick:()=>show(backTo)}, '戻る')));
+  v.replaceChildren(head, qCard(g, q, {mode:'review', order:[0,1,2,3], sh:false, done:true, pick}));
+  show('q');
+}
+
+function cellBtn(q) {
+  const g = q.group, st = stat(g), r = prog[g];
+  const cls = 'cellq '+(st === 'new' ? '' : st === 'unrated' ? 's-unrated' : RC[st]);
+  const lbl = '問'+q.no+'：'+(st === 'new' ? '未着手' : st === 'unrated' ? '未評価' : st)+(r && r.ask ? '・質問メモあり' : '');
+  return h('button', {type:'button', class:cls, 'aria-label':lbl, title:lbl, onclick:()=>startPractice([g], shortLabel(q))}, q.no, r && r.ask ? h('i') : null);
+}
+let openEx = null;
+function examCard(e) {
+  const eq = QS.filter(q=>q.exam === e.code).sort((a,b)=>a.no-b.no);
+  const gs = examGroups(e.code);
+  const c = {new:0, unrated:0, '覚えた':0, 'あいまい':0, '苦手':0}; let n = 0, ok = 0;
+  for (const g of gs) { c[stat(g)]++; const r = prog[g]; if (r) { n += r.n; ok += r.ok; } }
+  const done = gs.length - c.new, weak = c['苦手'] + c['あいまい'];
+  const run = runs[e.code], live = !!(run && run.i < run.ids.length);
+  const side = h('div', {class:'side'},
+    n ? h('p', {style:'margin:0'}, h('strong', null, '正答率 '+Math.round(ok / n * 100)+'%'), '（'+n+' 回解いて '+ok+' 回正解）') : null,
+    h('p', {class:'counts'}, ['覚えた','あいまい','苦手'].map(k=>h('span', null, k+' '+c[k])), h('span', null, '未評価 '+c.unrated), h('span', null, '未着手 '+c.new)));
+  if (live) { const cq = vq(run.ids[run.i], e.code); side.append(h('button', {type:'button', class:'btn main', onclick:()=>resumeRun(e.code)}, '続きから（'+KIND[run.kind]+'・問'+cq.no+'から、残り'+(run.ids.length - run.i)+'問）')); }
+  side.append(
+    h('button', {type:'button', class:'btn'+(live ? '' : ' main'), disabled: !c.new, onclick:()=>startExamRun(e.code, 'new')}, c.new ? '未着手から解く（'+c.new+'問）' : '未着手の問題はありません'),
+    h('button', {type:'button', class:'btn', onclick:()=>startExamRun(e.code, 'all')}, '問1から通しで解く（'+gs.length+'問）'),
+    h('button', {type:'button', class:'btn', disabled: !weak, onclick:()=>startExamRun(e.code, 'weak')}, '苦手とあいまいを解く（'+weak+'問）'));
+  if (live) side.append(h('button', {type:'button', class:'link', onclick:()=>dropRun(e.code)}, '途中の演習を終わりにする'));
+  const det = h('details', {class:'card exam'},
+    h('summary', null,
+      h('div', {class:'ehead'}, h('h2', {style:'margin:0'}, e.name), h('span', {class:'chev', 'aria-hidden':'true'}, '▼')),
+      h('div', {class:'sumr'}, h('span', null, '解いた '+done+' / '+gs.length+' 問'), weak ? h('span', null, '苦手とあいまい '+weak+' 問') : null, live ? h('span', {class:'live'}, '途中の演習あり') : null),
+      h('div', {class:'bar', 'aria-hidden':'true'}, h('span', {style:'width:'+Math.round(done / gs.length * 100)+'%'}))),
+    h('div', {class:'ebody'}, h('div', {class:'grid'}, eq.map(cellBtn)), side));
+  det.open = openEx.has(e.code);
+  det.addEventListener('toggle', () => { det.open ? openEx.add(e.code) : openEx.delete(e.code); });
+  return det;
+}
+function renderHome() {
+  const v = $('#v-home');
+  const due = GIDS.filter(isDue).sort((a,b)=>{ const ra = prog[a], rb = prog[b]; return ra.due < rb.due ? -1 : ra.due > rb.due ? 1 : (rb.rate === '苦手') - (ra.rate === '苦手'); });
+  const weak = GIDS.filter(g=>{ const s = stat(g); return s === '苦手' || s === 'あいまい'; });
+  const kids = [];
+  if (session && session.mode === 'practice' && !session.scope && session.i < session.ids.length) kids.push(h('div', {class:'card resume'}, h('h2', null, '続きから'), h('p', {style:'margin:0 0 10px'}, session.label+'の途中です（'+(session.i+1)+' / '+session.ids.length+' 問目）'), h('div', {class:'row'}, h('button', {type:'button', class:'btn main', onclick:()=>{ renderPractice(); show('q'); }}, '続きから解く'))));
+  if (session && session.mode === 'mock') kids.push(h('div', {class:'card resume'}, h('h2', null, '模試の途中です'), h('p', {style:'margin:0 0 10px'}, '残り時間 '+clock(session.remain)+'（画面を離れている間、タイマーは止まります）'), h('div', {class:'row'}, h('button', {type:'button', class:'btn main', onclick:()=>{ renderMQ(); show('mq'); startTick(); }}, '模試に戻る'))));
+  kids.push(h('div', {class:'card'},
+    h('div', {class:'today'}, h('span', {class:'big'}, due.length, h('small', null, '問')), h('h2', {style:'margin:0'}, '今日の復習'),
+      h('p', {class:'mute small', style:'margin:0'}, due.length ? '評価と最後に解いた日から、今日解き直す問題を全部の回から選んでいます' : '今日の復習はありません')),
+    h('div', {class:'row', style:'margin-top:14px'},
+      h('button', {type:'button', class:'btn main', disabled: !due.length, onclick:()=>startPractice(due, '今日の復習')}, '復習を始める'),
+      h('button', {type:'button', class:'btn', disabled: !weak.length, onclick:()=>startPractice(weak, '全部の回の苦手とあいまい')}, '全部の回の苦手とあいまい（'+weak.length+'問）'))));
+  if (!openEx) { openEx = new Set(EX.filter(e=>{ const r = runs[e.code]; return r && r.i < r.ids.length; }).map(e=>e.code)); if (!openEx.size && EX.length) openEx.add(EX[0].code); }
+  kids.push(h('h2', {class:'sec'}, '年度ごとに解く'));
+  kids.push(h('p', {class:'small mute', style:'margin:-4px 0 10px'}, '回の名前を押すと、問題のマスと解き方のボタンが開きます。'));
+  kids.push(h('div', {class:'legend', style:'margin:0 0 12px'}, h('span', null, h('b', {class:'r-good'}), '覚えた'), h('span', null, h('b', {class:'r-mid'}), 'あいまい'), h('span', null, h('b', {class:'r-weak'}), '苦手'), h('span', null, h('b', {class:'s-unrated'}), '未評価'), h('span', null, h('b'), '未着手'), h('span', null, '● 質問メモ')));
+  for (const e of EX) if (QS.some(q=>q.exam === e.code)) kids.push(examCard(e));
+  let tot = 0, okc = 0; for (const g of GIDS) { const r = prog[g]; if (r) { tot += r.n; okc += r.ok; } }
+  kids.push(h('div', {class:'card'}, h('h2', null, '全体の記録'),
+    h('div', {class:'stats'},
+      h('div', null, h('span', {class:'small mute'}, '解いた問題'), h('b', null, GIDS.filter(g=>stat(g) !== 'new').length+' / '+GIDS.length)),
+      h('div', null, h('span', {class:'small mute'}, '解いた回数'), h('b', null, tot+' 回')),
+      h('div', null, h('span', {class:'small mute'}, '正答率'), h('b', null, tot ? Math.round(okc / tot * 100)+'%' : '—')),
+      h('div', null, h('span', {class:'small mute'}, '要注意'), h('b', null, GIDS.filter(caution).length+' 問')),
+      h('div', null, h('span', {class:'small mute'}, '質問メモ'), h('b', null, GIDS.filter(g=>prog[g] && prog[g].ask).length+' 問'))),
+    h('p', {class:'small mute', style:'margin:10px 0 0'}, '要注意は「覚えた」にしたのに、最後に解いたとき間違えた問題です。マスを押すと、その 1 問だけを解けます。')));
+  const last = mocks[0];
+  kids.push(h('div', {class:'card'}, h('h2', null, '模試'),
+    h('p', {style:'margin:0 0 10px'}, last ? '前回 '+md(last.date)+'：'+last.score+' 点（'+(last.score >= 60 ? '合格ライン到達' : '合格ラインまであと '+(60 - last.score)+' 点')+'）' : '本番と同じ 25 問・40 分で解けます。'),
+    h('button', {type:'button', class:'btn', onclick:()=>go('mock')}, '模試の画面へ')));
+  const sw = h('button', {type:'button', class:'sw', role:'switch', 'aria-checked': settings.shuffle ? 'true' : 'false', 'aria-labelledby':'swl'});
+  sw.addEventListener('click', () => { settings.shuffle = !settings.shuffle; sw.setAttribute('aria-checked', settings.shuffle ? 'true' : 'false'); saveState(); });
+  kids.push(h('div', {class:'card'}, h('h2', null, '設定'),
+    h('div', {class:'toggle'}, h('div', null, h('div', {id:'swl', style:'font-weight:700'}, '選択肢の順番を入れ替える'), h('div', {class:'small mute'}, '入れ替えると、答えるまで記号は表示されません')), sw),
+    h('p', {class:'small mute', id:'mode', style:'margin:12px 0 0'}, modeText())));
+  kids.push(syncCard());
+  const ic = installCard(); if (ic) kids.unshift(ic);
+  v.replaceChildren(...kids);
+}
+const F = {kw:'', major:new Set(), minor:new Set(), st:new Set(), ex:new Set(), rep:new Set(), src:new Set(), ord:'no'};
+const repOk = (g, v) => v === 'multi' ? G.get(g).length > 1 : G.get(g).length === 1;
+const STS = [['due','今日の復習'],['new','未着手'],['unrated','未評価'],['覚えた','覚えた'],['あいまい','あいまい'],['苦手','苦手'],['caution','要注意'],['wrong','間違えたことがある'],['ask','質問メモあり']];
+function hay(q) { return (q.stem+' '+q.choices.map(c=>c.t+' '+c.e).join(' ')+' '+q.exp+' '+q.major+' '+q.minor.join(' ')).toLowerCase(); }
+function stOk(g, k) { const r = prog[g]; return k === 'due' ? isDue(g) : k === 'caution' ? caution(g) : k === 'wrong' ? !!(r && r.ng) : k === 'ask' ? !!(r && r.ask) : stat(g) === k; }
+function match(g, skip) {
+  const q = rep(g);
+  if (skip !== 'major' && F.major.size && !(F.major.has(q.major) || q.also.some(a=>F.major.has(a)))) return false;
+  if (skip !== 'minor' && F.minor.size && !q.minor.some(m=>F.minor.has(m))) return false;
+  if (skip !== 'ex' && F.ex.size && !G.get(g).some(x=>F.ex.has(x.exam))) return false;
+  if (skip !== 'src' && F.src.size && !F.src.has(q.src)) return false;
+  if (skip !== 'rep' && F.rep.size && ![...F.rep].some(v=>repOk(g, v))) return false;
+  if (skip !== 'st' && F.st.size && ![...F.st].some(k=>stOk(g, k))) return false;
+  if (F.kw) { const t = HAY.get(g); if (!F.kw.toLowerCase().split(/\s+/).filter(Boolean).every(w=>t.includes(w))) return false; }
+  return true;
+}
+function fgroup(title, key, opts, test) {
+  const row = h('div', {class:'row'});
+  for (const [val, label] of opts) {
+    const n = GIDS.filter(g=>match(g, key) && test(g, val)).length;
+    const b = h('button', {type:'button', class:'fc', 'aria-pressed': F[key].has(val) ? 'true' : 'false'}, label, h('em', null, n));
+    b.addEventListener('click', () => { F[key].has(val) ? F[key].delete(val) : F[key].add(val); renderSelect(); });
+    row.append(b);
+  }
+  return h('div', {class:'fl'}, h('h3', null, title), row);
+}
+function renderSelect() {
+  const majors = MAJORS.filter(m=>QS.some(q=>q.major === m || q.also.includes(m)));
+  const minors = MINORS.filter(m=>QS.some(q=>q.minor.includes(m)));
+  const fs = [
+    fgroup('分野', 'major', majors.map(m=>[m,m]), (g,v)=>rep(g).major === v || rep(g).also.includes(v)),
+    fgroup('セキュリティの中の分類', 'minor', minors.map(m=>[m,m]), (g,v)=>rep(g).minor.includes(v)),
+    fgroup('記録', 'st', STS, (g,v)=>stOk(g, v))];
+  if (EX.length > 1) fs.push(fgroup('回', 'ex', EX.map(e=>[e.code, e.name]), (g,v)=>G.get(g).some(x=>x.exam === v)));
+  if (GIDS.some(g=>G.get(g).length > 1)) fs.push(fgroup('出題回数', 'rep', [['multi','2 回以上出た問題'],['single','1 回だけの問題']], repOk));
+  if (QS.some(q=>q.src !== 'past')) fs.push(fgroup('種類', 'src', [['past','過去問'],['orig','オリジナル']], (g,v)=>rep(g).src === v));
+  $('#filters').replaceChildren(...fs);
+  const hits = GIDS.filter(g=>match(g));
+  $('#go').textContent = 'この条件で解く（'+hits.length+'問）';
+  $('#go').disabled = !hits.length;
+  for (const b of document.querySelectorAll('#ord button')) b.setAttribute('aria-pressed', b.dataset.o === F.ord ? 'true' : 'false');
+  $('#slist').replaceChildren(...(hits.length ? hits.map(g=>{
+    const q = rep(g), r = prog[g], s = stat(g);
+    const row = h('span', {class:'row'});
+    if (s !== 'new' && s !== 'unrated') row.append(h('span', {class:'chip '+RC[s]}, s));
+    if (s === 'unrated') row.append(h('span', {class:'chip'}, '未評価'));
+    if (s === 'new') row.append(h('span', {class:'chip'}, '未着手'));
+    if (r && r.n) row.append(h('span', {class:'chip'}, r.n+'回・正解'+Math.round(r.ok/r.n*100)+'%'), h('span', {class:'chip'}, '次 '+md(r.due)));
+    if (caution(g)) row.append(h('span', {class:'chip warn'}, '要注意'));
+    if (r && r.ask) row.append(h('span', {class:'chip src'}, '質問メモ'));
+    if (G.get(g).length > 1) row.append(h('span', {class:'chip'}, G.get(g).length+'回出題'));
+    return h('button', {type:'button', class:'li', onclick:()=>startPractice([g], shortLabel(q))}, h('span', {class:'no'}, shortLabel(q)), h('span', {class:'tx'}, plain(q.stem)), row);
+  }) : [h('p', {class:'mute'}, '条件に合う問題がありません')]));
+}
+$('#kw').addEventListener('input', e => { F.kw = e.target.value.trim(); renderSelect(); });
+$('#clr').addEventListener('click', () => { F.kw = ''; $('#kw').value = ''; for (const k of ['major','minor','st','ex','rep','src']) F[k].clear(); renderSelect(); });
+for (const b of document.querySelectorAll('#ord button')) b.addEventListener('click', () => { F.ord = b.dataset.o; renderSelect(); });
+$('#go').addEventListener('click', () => {
+  let hits = GIDS.filter(g=>match(g));
+  if (F.ord === 'rnd') hits = shuffleArr(hits);
+  const parts = [...F.major, ...F.minor, ...[...F.st].map(k=>(STS.find(s=>s[0] === k) || [k,k])[1])];
+  startPractice(hits, parts.length ? parts.slice(0,2).join('・')+(parts.length > 2 ? 'ほか' : '') : (F.kw ? '「'+F.kw+'」' : '選んだ問題'));
+});
+
+const clock = s => pad(Math.floor(s/60))+':'+pad(s%60);
+function mockPick(kind) {
+  if (kind !== 'mix') return GIDS.filter(g=>G.get(g).some(x=>x.exam === kind)).sort((a,b)=>{ const x = G.get(a).find(z=>z.exam === kind), y = G.get(b).find(z=>z.exam === kind); return x.no - y.no; });
+  const used = new Set(), out = [];
+  for (const [m, n] of MIX) { const pool = shuffleArr(GIDS.filter(g=>rep(g).major === m && !used.has(g))).slice(0, n); for (const g of pool) { used.add(g); out.push(g); } }
+  const rest = shuffleArr(GIDS.filter(g=>!used.has(g)));
+  while (out.length < 25 && rest.length) out.push(rest.pop());
+  return out;
+}
+function renderMock() {
+  const v = $('#v-mock');
+  let kind = EX[0].code;
+  const opts = EX.map(e=>[e.code, e.name+'の 25 問をそのまま（問題番号順）']);
+  if (GIDS.length > 25) opts.push(['mix', '全体から本番の分野構成でランダムに 25 問']);
+  const radios = h('div', null, opts.map(([k, label], i)=>{ const id = 'mk-'+k; const inp = h('input', {type:'radio', name:'mk', id, value:k, checked: i === 0}); inp.addEventListener('change', () => { kind = k; }); return h('label', {class:'radio', for:id}, inp, h('span', null, label)); }));
+  const kids = [];
+  if (session && session.mode === 'mock') kids.push(h('div', {class:'card resume'}, h('h2', null, '模試の途中です'), h('p', {style:'margin:0 0 10px'}, '残り時間 '+clock(session.remain)), h('button', {type:'button', class:'btn main', onclick:()=>{ renderMQ(); show('mq'); startTick(); }}, '模試に戻る')));
+  kids.push(h('div', {class:'card'}, h('h2', null, '模試'),
+    h('p', {style:'margin:0 0 6px'}, '本番と同じ 25 問・40 分です。1 問 4 点で、60 点以上が合格ラインです。解説は採点のあとに見られます。'),
+    radios,
+    h('button', {type:'button', class:'btn main wide', onclick:async()=>{
+      const ids = mockPick(kind);
+      if (!(await confirmDiscard())) return;
+      session = {mode:'mock', ids, ans:{}, i:0, remain:2400, orders:{}, ex: kind === 'mix' ? '' : kind, label: kind === 'mix' ? 'ランダム 25 問' : exOf(kind).name};
+      saveState(); renderMQ(); show('mq'); startTick();
+    }}, '開始する')));
+  kids.push(h('div', {class:'card'}, h('h2', null, 'これまでの模試'), mocks.length ? h('div', {class:'hist'}, mocks.slice(0, 20).map(m=>h('div', null, h('span', null, md(m.date)+'　'+m.label), h('strong', {style:'color:var(--'+(m.score >= 60 ? 'ok' : 'ng')+')'}, m.score+' 点')))) : h('p', {class:'mute', style:'margin:0'}, 'まだ受けていません')));
+  v.replaceChildren(...kids);
+}
+let tick = null;
+function stopTick() { clearInterval(tick); tick = null; }
+function startTick() {
+  stopTick();
+  tick = setInterval(() => {
+    if (document.hidden || view !== 'mq' || !session || session.mode !== 'mock') return;
+    session.remain = Math.max(0, session.remain - 1);
+    const t = $('#tm'); if (t) { t.textContent = clock(session.remain); t.classList.toggle('low', session.remain <= 300); }
+    if (session.remain <= 0) { stopTick(); gradeMock(true); }
+  }, 1000);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && session && session.mode === 'mock') saveState(); });
+function renderMQ() {
+  const s = session, v = $('#v-mq');
+  const g = s.ids[s.i], q = vq(g, s.ex);
+  if (!s.orders[g]) { s.orders[g] = order(q); }
+  const sh = settings.shuffle && q.shuffle !== false;
+  const top = h('div', {class:'mtop'},
+    h('div', null, h('div', {class:'small mute'}, s.label+'　'+(s.i+1)+' / '+s.ids.length), h('div', {class:'timer'+(s.remain <= 300 ? ' low' : ''), id:'tm', role:'timer'}, clock(s.remain))),
+    h('div', {class:'row', style:'flex-wrap:nowrap'}, h('button', {type:'button', class:'link', onclick:()=>{ stopTick(); saveState(); go('home'); }}, '中断'), h('button', {type:'button', class:'btn main', onclick:()=>gradeMock(false)}, '採点する')));
+  const card = qCard(g, q, {mode:'mock', order:s.orders[g], sh, done:false, pick:s.ans[g] || '', onPick:k=>{ if (s.ans[g] === k) delete s.ans[g]; else s.ans[g] = k; saveState(); renderMQ(); }});
+  const nav = h('div', {class:'row', style:'justify-content:space-between;margin-top:16px'},
+    h('button', {type:'button', class:'btn', disabled: s.i === 0, onclick:()=>{ s.i--; saveState(); renderMQ(); window.scrollTo(0,0); }}, '前の問題'),
+    h('button', {type:'button', class:'btn', disabled: s.i === s.ids.length - 1, onclick:()=>{ s.i++; saveState(); renderMQ(); window.scrollTo(0,0); }}, '次の問題'));
+  const pal = h('div', {class:'pal', 'aria-label':'問題の一覧'}, s.ids.map((x, i)=>h('button', {type:'button', class:(s.ans[x] ? 'done' : '')+(i === s.i ? ' cur' : ''), 'aria-label':(i+1)+'問目'+(s.ans[x] ? '（解答済み）' : '（未解答）'), onclick:()=>{ s.i = i; saveState(); renderMQ(); window.scrollTo(0,0); }}, i+1)));
+  v.replaceChildren(top, card, nav, h('p', {class:'small mute', style:'margin:16px 0 0'}, '解答済み '+Object.keys(s.ans).length+' / '+s.ids.length+' 問。選んだ選択肢をもう一度押すと取り消せます。'), pal);
+}
+async function gradeMock(timeUp) {
+  const s = session; if (!s || s.mode !== 'mock') return;
+  const left = s.ids.filter(g=>!s.ans[g]).length;
+  if (!timeUp && !(await ask(left ? '未解答が '+left+' 問あります。採点しますか？' : '採点しますか？', '採点する'))) return;
+  stopTick();
+  const items = s.ids.map(g=>{ const p = s.ans[g] || '', ok = p === vq(g, s.ex).ans; record(g, p || '—', ok); return {g, p, ok}; });
+  const correct = items.filter(x=>x.ok).length;
+  const m = {id:'m'+Date.now(), at:Date.now(), date:today(), label:s.label, ex:s.ex || '', n:items.length, correct, score:Math.round(correct / items.length * 100), used:2400 - s.remain, items};
+  mocks.unshift(m); saveMock(m);
+  session = null; saveState();
+  if (timeUp) toast('時間になったので採点しました');
+  renderMres(m);
+}
+function renderMres(m) {
+  const v = $('#v-mres');
+  const by = new Map();
+  for (const x of m.items) { if (!G.has(x.g)) continue; const q = vq(x.g, m.ex); const k = q.major; const e = by.get(k) || {n:0, ok:0}; e.n++; if (x.ok) e.ok++; by.set(k, e); }
+  const wrong = m.items.filter(x=>!x.ok).map(x=>x.g);
+  v.replaceChildren(
+    h('div', {class:'card'}, h('h2', null, '模試の結果（'+m.label+'）'),
+      h('div', {class:'score'}, h('span', {class:'big'}, m.score, h('small', {style:'font-size:22px'}, ' 点')), h('span', {class:'pass '+(m.score >= 60 ? 'y' : 'n')}, m.score >= 60 ? '合格ライン到達' : 'あと '+(60 - m.score)+' 点')),
+      h('p', {class:'mute', style:'margin:8px 0 0'}, '正解 '+m.correct+' / '+m.n+' 問・かかった時間 '+Math.ceil(m.used / 60)+' 分'),
+      h('div', {class:'hb'}, MAJORS.filter(k=>by.has(k)).flatMap(k=>{ const e = by.get(k); return [h('span', null, k), h('span', {class:'tr'}, h('span', {style:'width:'+Math.round(e.ok / e.n * 100)+'%'})), h('span', {class:'v'}, e.ok+' / '+e.n)]; })),
+      h('div', {class:'row', style:'margin-top:14px'}, wrong.length ? h('button', {type:'button', class:'btn main', onclick:()=>startPractice(wrong, '模試で間違えた問題')}, '間違えた問題を練習する（'+wrong.length+'問）') : null, h('button', {type:'button', class:'btn', onclick:()=>go('home')}, 'ホームへ'))),
+    h('div', {class:'list'}, m.items.map((x, i)=>{ if (!G.has(x.g)) return null; const q = vq(x.g, m.ex); return h('button', {type:'button', class:'li', onclick:()=>openReview(x.g, x.p, 'mres', m.ex)}, h('span', {class:'ox', style:'color:var(--'+(x.ok ? 'ok' : 'ng')+')'}, x.ok ? '○' : '×'), h('span', {class:'tx'}, (i+1)+'. '+shortLabel(q)+'　'+plain(q.stem))); })));
+  show('mres');
+}
+
+async function boot() {
+  try {
+    const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+    [EX, QS] = await Promise.all([get('exams.json'), get('questions.json')]);
+  } catch (e) {
+    $('#v-home').replaceChildren(h('p', {class:'loading'}, '問題データを読み込めませんでした。ページを開き直してください。'));
+    return;
+  }
+  indexData();
+  $('#srcs').textContent = EX.map(e=>e.name).join('、');
+  $('#sub').textContent = '情報処理安全確保支援士 午前Ⅱ・'+(EX.length > 2 ? EX[EX.length-1].name+'～'+EX[0].name+'の '+EX.length+' 回分（'+QS.length+'問、くり返し出た問題をまとめて '+GIDS.length+'問）' : EX.map(e=>e.name).join('、')+'（'+GIDS.length+'問）');
+  if (PWA) $('#sub').textContent = 'オフライン版・' + $('#sub').textContent;
+  loadLocal();
+  go('home');
+  initDb();
+  getDownloads();
+}
+boot();
+}
+</script>
+</body>
+</html>

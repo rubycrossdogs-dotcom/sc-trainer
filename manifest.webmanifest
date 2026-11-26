@@ -1,0 +1,30 @@
+{
+ "name": "SC 科目A-2 トレーナー",
+ "short_name": "SC 科目A-2",
+ "description": "情報処理安全確保支援士 午前Ⅱ（科目A-2）の過去問演習（オフライン版）",
+ "lang": "ja",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#ffffff",
+ "theme_color": "#d9480f",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
