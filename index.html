@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SC 科目A-2 トレーナー</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#d9480f">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="icon" href="icon-b-192.png">
+<link rel="apple-touch-icon" href="icon-b-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic&family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet" crossorigin="anonymous">
@@ -229,6 +229,11 @@ details.exam:not([open]) .bar{margin-bottom:0}
 .dlg textarea{width:100%;min-height:150px;font-size:13px;line-height:1.5}
 .upd{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;width:min(520px,calc(100% - 24px));display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px rgb(0 0 0 / .18);font-size:15px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>/* オフライン版：Claude のアプリと見分けやすいように、朱色の代わりに青を使う */
+:root{--mark:#1d4ed8;--tint:#eaf0ff;--onMark:#ffffff}
+@supports (color:light-dark(#000,#fff)){:root{--mark:light-dark(#1d4ed8,#7aa2ff);--tint:light-dark(#eaf0ff,#17213a);--onMark:light-dark(#ffffff,#0b1230)}}
+.top{background:#1d4ed8}
 </style>
 </head>
 <body>
