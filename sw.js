@@ -1,5 +1,5 @@
 // オフライン版の Service Worker：アプリの全ファイルを端末に保存し、電波がなくても開けるようにする
-const V = 'sc-a2-83e93a08551d';
+const V = 'sc-a2-e90bc06a75d2';
 const FILES = ["./", "index.html", "manifest.webmanifest", "R04A-22-flow.png", "R05A-17-net.png", "R06H-24-a.png", "R06H-24-e.png", "R06H-24-i.png", "R06H-24-u.png", "exams.json", "icon-b-192.png", "icon-b-512.png", "maskable-b-512.png", "questions.json"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => {

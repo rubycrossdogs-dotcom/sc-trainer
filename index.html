@@ -229,6 +229,33 @@ details.exam:not([open]) .bar{margin-bottom:0}
 .dlg textarea{width:100%;min-height:150px;font-size:13px;line-height:1.5}
 .upd{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;width:min(520px,calc(100% - 24px));display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px rgb(0 0 0 / .18);font-size:15px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.qtools{flex:none;flex-wrap:nowrap;gap:6px}
+.qtools > *{white-space:nowrap}
+.calcbtn{padding:8px 12px}
+.calcbtn[aria-pressed=true]{background:var(--tint);border-color:var(--mark);color:var(--mark)}
+.calc{position:fixed;left:0;top:0;z-index:15;width:var(--cw);background:var(--card);border:2px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgb(0 0 0 / .28);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--cw:248px;--kh:44px;--gap:6px;font-size:16px}
+.calc.cs-s{--cw:200px;--kh:34px;--gap:4px;font-size:14px}
+.calc.cs-l{--cw:316px;--kh:56px;--gap:8px;font-size:19px}
+.calc.act{border-color:var(--mark)}
+.calc:focus{outline:none}
+.calc.drag{opacity:.92}
+.cbar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 5px 4px 10px;background:var(--soft);border-bottom:1px solid var(--line);border-radius:10px 10px 0 0;cursor:move;touch-action:none}
+.ctitle{font-weight:700;font-size:14px}
+.csz{display:flex;gap:3px}
+.csz button{min-width:30px;min-height:30px;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;line-height:1}
+.csz button[aria-pressed=true]{background:var(--mark);border-color:var(--mark);color:var(--onMark);font-weight:700}
+.cscreen{position:relative;margin:var(--gap);padding:2px 10px 2px 20px;border:1px solid var(--line);border-radius:8px;background:var(--soft);text-align:right;font-family:"BIZ UDGothic",ui-monospace,monospace}
+.cdisp{display:block;font-size:calc(var(--cw) * .08);line-height:1.7;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.cop{position:absolute;left:7px;top:50%;transform:translateY(-50%);font-size:calc(var(--cw) * .06);color:var(--mute)}
+.ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);padding:0 var(--gap) var(--gap)}
+.ck{height:var(--kh);padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:1.2em;font-weight:700;line-height:1;touch-action:manipulation}
+.ck.cf{background:var(--soft);font-size:.95em}
+.ck.co{background:var(--tint);color:var(--mark);font-size:1.35em}
+.ck.ceq{background:var(--mark);border-color:var(--mark);color:var(--onMark);font-size:1.35em}
+.ck.z{grid-column:span 2}
+.ck.pm{font-size:1.4em}
+.calc button{-webkit-tap-highlight-color:transparent}
+.ck:active,.ck.hit{filter:brightness(.85)}
 </style>
 <style>/* オフライン版：Claude のアプリと見分けやすいように、朱色の代わりに青を使う */
 :root{--mark:#1d4ed8;--tint:#eaf0ff;--onMark:#ffffff}
@@ -575,10 +602,161 @@ function ask(msg, yes) {
   });
 }
 
+/* 電卓：IPA の CBT の画面上の電卓（四則演算用、％とメモリなし）に合わせたもの */
+const CALC_MAX = 12;
+const CALC_SIZES = [['s','小'],['m','中'],['l','大']];
+const CALC_OPS = {'+':'＋','-':'－','*':'×','/':'÷'};
+const CALC_KEYS = {Backspace:'BS', '/':'/', '*':'*', '-':'-', '+':'+', Enter:'=', '.':'.'};
+const calc = {el:null, disp:null, opEl:null, open:false, act:false, x:null, y:null, cur:null, val:0, acc:null, op:null, lastOp:null, lastArg:null, err:false};
+const groupDigits = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+function calcFmt(v) {
+  if (!isFinite(v) || Math.abs(v) >= 1e12) return null;
+  let s = Math.abs(v).toPrecision(15);
+  if (s.includes('e')) { const [m, e] = s.split('e'); s = '0.' + '0'.repeat(-Number(e) - 1) + m.replace('.', ''); }
+  let [ip, fp = ''] = s.split('.');
+  const f = Math.max(0, CALC_MAX - ip.length);
+  if (fp.length > f) {
+    const up = fp[f] >= '5';
+    fp = fp.slice(0, f);
+    if (up) {
+      const ds = (ip + fp).split('').map(Number); let i = ds.length - 1;
+      for (; i >= 0; i--) { if (ds[i] < 9) { ds[i]++; break; } ds[i] = 0; }
+      let all = ds.join(''); if (i < 0) all = '1' + all;
+      ip = all.slice(0, all.length - fp.length); fp = all.slice(all.length - fp.length);
+      if (ip.length > CALC_MAX) return null;
+      fp = fp.slice(0, Math.max(0, CALC_MAX - ip.length));
+    }
+  }
+  ip = ip.replace(/^0+(?=\d)/, ''); fp = fp.replace(/0+$/, '');
+  return (v < 0 && /[1-9]/.test(ip + fp) ? '-' : '') + groupDigits(ip) + (fp ? '.' + fp : '');
+}
+function calcEntryText(s) { const neg = s[0] === '-', [ip, fp] = (neg ? s.slice(1) : s).split('.'); return (neg ? '-' : '') + groupDigits(ip) + (fp !== undefined ? '.' + fp : ''); }
+function calcDo(a, op, b) {
+  if (op === '/' && b === 0) return NaN;
+  const r = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : a / b;
+  return r === 0 ? 0 : Number(r.toPrecision(15));
+}
+function calcSet(r) { if (calcFmt(r) == null) { calc.err = true; return false; } calc.val = r; return true; }
+function calcKey(k) {
+  const c = calc;
+  if (k === 'AC') Object.assign(c, {cur:null, val:0, acc:null, op:null, lastOp:null, lastArg:null, err:false});
+  else if (c.err) { /* エラーのあとは AC だけ受け付ける */ }
+  else if (/^\d$/.test(k)) {
+    if (c.cur == null || /^-?0$/.test(c.cur)) c.cur = (c.cur && c.cur[0] === '-' ? '-' : '') + k;
+    else if (c.cur.replace(/\D/g, '').length < CALC_MAX) c.cur += k;
+  } else if (k === '.') {
+    if (c.cur == null) c.cur = '0.';
+    else if (!c.cur.includes('.') && c.cur.replace(/\D/g, '').length < CALC_MAX) c.cur += '.';
+  } else if (k === 'BS') {
+    if (c.cur != null) { c.cur = c.cur.slice(0, -1); if (c.cur === '' || c.cur === '-') c.cur = '0'; }
+  } else if (k === 'NEG') {
+    if (c.cur != null) { if (/[1-9.]/.test(c.cur)) c.cur = c.cur[0] === '-' ? c.cur.slice(1) : '-' + c.cur; }
+    else if (!c.op && c.val !== 0) c.val = -c.val;
+  } else if (CALC_OPS[k]) {
+    if (c.cur != null) {
+      const x = Number(c.cur); c.cur = null;
+      if (c.op) { if (!calcSet(calcDo(c.acc, c.op, x))) { c.op = null; calcShow(); return; } }
+      else c.val = x;
+    }
+    c.acc = c.val; c.op = k;
+  } else if (k === '=') {
+    if (c.op) {
+      if (c.cur != null) {
+        const x = Number(c.cur), a = c.acc; c.cur = null;
+        c.lastOp = c.op; c.lastArg = x; c.op = null; c.acc = null;
+        calcSet(calcDo(a, c.lastOp, x));
+      }
+      /* 演算子のすぐあとの「＝」には反応しない */
+    } else if (c.lastOp) {
+      const x = c.cur != null ? Number(c.cur) : c.val; c.cur = null;
+      calcSet(calcDo(x, c.lastOp, c.lastArg));
+    } else if (c.cur != null) { c.val = Number(c.cur); c.cur = null; }
+  }
+  calcShow();
+}
+function calcShow() {
+  const c = calc; if (!c.el) return;
+  c.disp.textContent = c.err ? 'エラー' : c.cur != null ? calcEntryText(c.cur) : calcFmt(c.val);
+  c.disp.style.fontSize = '';
+  if (c.open && c.disp.scrollWidth > c.disp.clientWidth) { let f = parseFloat(getComputedStyle(c.disp).fontSize); while (f > 9 && c.disp.scrollWidth > c.disp.clientWidth) { f *= .92; c.disp.style.fontSize = f + 'px'; } }
+  c.opEl.textContent = !c.err && c.op ? CALC_OPS[c.op] : '';
+}
+function calcEl() {
+  if (calc.el) return calc.el;
+  const disp = h('output', {class:'cdisp', 'aria-live':'polite'}, '0');
+  const opEl = h('span', {class:'cop', 'aria-hidden':'true'});
+  const sz = CALC_SIZES.map(([k, t]) => h('button', {type:'button', 'data-size':k, 'aria-label':'電卓の大きさ「'+t+'」', onclick:()=>calcSize(k)}, t));
+  const bar = h('div', {class:'cbar'}, h('span', {class:'ctitle', id:'calct'}, '電卓'), h('div', {class:'csz', role:'group', 'aria-label':'電卓の大きさ'}, sz));
+  const K = [['AC','AC','cf','すべて消す'],['BS','BS','cf','1けた消す'],['NEG','±','cf pm','符号を変える'],['/','÷','co','割る'],
+    ['7'],['8'],['9'],['*','×','co','掛ける'],['4'],['5'],['6'],['-','－','co','引く'],['1'],['2'],['3'],['+','＋','co','足す'],
+    ['0','0','z'],['.','.','','小数点'],['=','＝','ceq','計算する']];
+  const keys = K.map(([k, t = k, cls = '', lab]) => h('button', {type:'button', class:'ck '+cls, 'data-k':k, 'aria-label':lab, onclick:()=>calcKey(k)}, t));
+  const el = h('div', {class:'calc', id:'calc', role:'dialog', 'aria-labelledby':'calct', tabindex:'-1', hidden:true}, bar, h('div', {class:'cscreen'}, opEl, disp), h('div', {class:'ckeys'}, keys));
+  bar.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('button')) return;
+    const sx = e.clientX - calc.x, sy = e.clientY - calc.y;
+    try { bar.setPointerCapture(e.pointerId); } catch (_) {}
+    el.classList.add('drag');
+    const mv = ev => calcMove(ev.clientX - sx, ev.clientY - sy);
+    const end = () => { el.classList.remove('drag'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', end); bar.removeEventListener('pointercancel', end); };
+    bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
+  });
+  document.body.append(el);
+  Object.assign(calc, {el, disp, opEl});
+  return el;
+}
+function calcMove(x, y) {
+  const el = calc.el, vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  calc.x = Math.round(Math.max(0, Math.min(x, vw - el.offsetWidth)));
+  calc.y = Math.round(Math.max(0, Math.min(y, vh - el.offsetHeight)));
+  el.style.left = calc.x + 'px'; el.style.top = calc.y + 'px';
+}
+function calcSizeKey() { return CALC_SIZES.some(z => z[0] === settings.calcSize) ? settings.calcSize : 'm'; }
+function calcApplySize() {
+  const k = calcSizeKey(), el = calc.el;
+  el.classList.remove('cs-s', 'cs-m', 'cs-l'); el.classList.add('cs-' + k);
+  for (const b of el.querySelectorAll('.csz button')) b.setAttribute('aria-pressed', b.dataset.size === k ? 'true' : 'false');
+}
+function calcSize(k) {
+  if (calcSizeKey() !== k) { settings.calcSize = k; saveState(); }
+  calcApplySize(); calcMove(calc.x, calc.y); calcShow();
+}
+function calcSync() { for (const b of document.querySelectorAll('.calcbtn')) b.setAttribute('aria-pressed', calc.open ? 'true' : 'false'); }
+function calcActive(on) { calc.act = on; calc.el.classList.toggle('act', on); }
+function calcOpen() {
+  const el = calcEl(); el.hidden = false; calc.open = true;
+  calcApplySize();
+  if (calc.x == null) calcMove(document.documentElement.clientWidth - el.offsetWidth - 12, window.innerHeight - el.offsetHeight - 12);
+  else calcMove(calc.x, calc.y);
+  calcShow(); calcSync();
+  el.focus({preventScroll:true}); calcActive(true);
+}
+function calcClose() {
+  if (!calc.open) return;
+  const had = calc.el.contains(document.activeElement);
+  calc.el.hidden = true; calc.open = false; calcActive(false); calcSync();
+  if (had) { const b = [...document.querySelectorAll('.calcbtn')].find(x => x.offsetParent); if (b) b.focus({preventScroll:true}); }
+}
+function calcReset() { Object.assign(calc, {cur:null, val:0, acc:null, op:null, lastOp:null, lastArg:null, err:false}); calcShow(); }
+function calcToggle() { if (calc.open) calcClose(); else calcOpen(); }
+function calcBtn() { return h('button', {type:'button', class:'btn calcbtn', 'aria-pressed':calc.open ? 'true' : 'false', 'aria-controls':'calc', onclick:calcToggle}, '電卓'); }
+function calcFlash(k) { const b = calc.el.querySelector('[data-k="' + k + '"]'); if (!b) return; b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 120); }
+document.addEventListener('keydown', e => {
+  if (!calc.open || !calc.act || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const a = document.activeElement;
+  if (a && a !== document.body && !calc.el.contains(a)) return;
+  const k = /^\d$/.test(e.key) ? e.key : CALC_KEYS[e.key];
+  if (!k) return;
+  e.preventDefault(); calcKey(k); calcFlash(k);
+});
+document.addEventListener('pointerdown', e => { if (calc.open) calcActive(calc.el.contains(e.target)); }, true);
+document.addEventListener('focusin', e => { if (calc.open) calcActive(calc.el.contains(e.target)); });
+window.addEventListener('resize', () => { if (calc.open) calcMove(calc.x, calc.y); });
 let view = 'home';
 const VIEWS = ['home','select','q','sum','mock','mq','mres'];
 function show(v) {
   view = v;
+  if (v !== 'q' && v !== 'mq') { calcClose(); calcReset(); }
   if ((v === 'q' || v === 'mq') && !ready) touchedState = true;
   for (const n of VIEWS) $('#v-'+n).hidden = n !== v;
   $('#tabs').hidden = v === 'q' || v === 'mq';
@@ -729,7 +907,7 @@ function renderPractice() {
   if (!session.order) { session.order = order(q); session.sh = settings.shuffle && q.shuffle !== false; saveState(); }
   const n = session.ids.length, i = session.i;
   const head = h('div', {class:'qhead'},
-    h('div', {class:'row'}, h('strong', null, session.label+'　'+(i+1)+' / '+n), h('button', {type:'button', class:'link', onclick:leavePractice}, '中断する')),
+    h('div', {class:'row'}, h('strong', null, session.label+'　', h('span', {style:'white-space:nowrap'}, (i+1)+' / '+n)), h('div', {class:'row qtools'}, calcBtn(), h('button', {type:'button', class:'link', onclick:leavePractice}, '中断する'))),
     h('div', {class:'bar'}, h('span', {style:'width:'+Math.round((i + (session.done?1:0))/n*100)+'%'})));
   const card = qCard(g, q, {mode:'practice', order:session.order, sh:session.sh, done:session.done, pick:session.pick, onPick:k=>{
     if (session.done) return;
@@ -759,7 +937,7 @@ function openReview(g, pick, from, ex) {
   backTo = from || 'home';
   const q = vq(g, ex);
   const v = $('#v-q');
-  const head = h('div', {class:'qhead'}, h('div', {class:'row'}, h('strong', null, '見直し'), h('button', {type:'button', class:'link', onclick:()=>show(backTo)}, '戻る')));
+  const head = h('div', {class:'qhead'}, h('div', {class:'row'}, h('strong', null, '見直し'), h('div', {class:'row qtools'}, calcBtn(), h('button', {type:'button', class:'link', onclick:()=>show(backTo)}, '戻る'))));
   v.replaceChildren(head, qCard(g, q, {mode:'review', order:[0,1,2,3], sh:false, done:true, pick}));
   show('q');
 }
@@ -948,8 +1126,8 @@ function renderMQ() {
   if (!s.orders[g]) { s.orders[g] = order(q); }
   const sh = settings.shuffle && q.shuffle !== false;
   const top = h('div', {class:'mtop'},
-    h('div', null, h('div', {class:'small mute'}, s.label+'　'+(s.i+1)+' / '+s.ids.length), h('div', {class:'timer'+(s.remain <= 300 ? ' low' : ''), id:'tm', role:'timer'}, clock(s.remain))),
-    h('div', {class:'row', style:'flex-wrap:nowrap'}, h('button', {type:'button', class:'link', onclick:()=>{ stopTick(); saveState(); go('home'); }}, '中断'), h('button', {type:'button', class:'btn main', onclick:()=>gradeMock(false)}, '採点する')));
+    h('div', null, h('div', {class:'small mute'}, s.label+'　', h('span', {style:'white-space:nowrap'}, (s.i+1)+' / '+s.ids.length)), h('div', {class:'timer'+(s.remain <= 300 ? ' low' : ''), id:'tm', role:'timer'}, clock(s.remain))),
+    h('div', {class:'row qtools'}, calcBtn(), h('button', {type:'button', class:'link', onclick:()=>{ stopTick(); saveState(); go('home'); }}, '中断'), h('button', {type:'button', class:'btn main', onclick:()=>gradeMock(false)}, '採点する')));
   const card = qCard(g, q, {mode:'mock', order:s.orders[g], sh, done:false, pick:s.ans[g] || '', onPick:k=>{ if (s.ans[g] === k) delete s.ans[g]; else s.ans[g] = k; saveState(); renderMQ(); }});
   const nav = h('div', {class:'row', style:'justify-content:space-between;margin-top:16px'},
     h('button', {type:'button', class:'btn', disabled: s.i === 0, onclick:()=>{ s.i--; saveState(); renderMQ(); window.scrollTo(0,0); }}, '前の問題'),
