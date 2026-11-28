@@ -227,6 +227,8 @@ details.exam:not([open]) .bar{margin-bottom:0}
 .sync .row .btn{flex:1 1 210px}
 .sync h3{margin:14px 0 6px}
 .dlg textarea{width:100%;min-height:150px;font-size:13px;line-height:1.5}
+textarea.paste,.dlg textarea.paste{min-height:64px;margin:0;padding:14px 12px;border:2px dashed var(--mark);background:var(--tint);font-size:15px;line-height:1.5;resize:none;caret-color:transparent}
+textarea.paste::placeholder{color:var(--mark);opacity:1;font-weight:700}
 .upd{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;width:min(520px,calc(100% - 24px));display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px rgb(0 0 0 / .18);font-size:15px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .qtools{flex:none;flex-wrap:nowrap;gap:6px}
@@ -478,11 +480,10 @@ async function importText(text) {
   if (!o) { toast('このアプリの記録として読み込めませんでした。書き出したファイルか、コピーした記録か確かめてください'); return; }
   const plan = planMerge(o);
   const from = o.from === 'offline' ? 'スマホ版' : o.from === 'claude' ? 'Claude 版' : '別の端末';
-  if (!plan.changed.length && !plan.addM.length) { noteSync('in'); toast('この端末の記録のほうが新しいか同じなので、変えるところはありませんでした'); return; }
+  if (!plan.changed.length && !plan.addM.length) { noteSync('in'); toast(from + 'の記録を読みました。この端末の記録のほうが新しいか同じなので、変えるところはありませんでした'); return; }
   const what = [plan.changed.length ? 'この端末より新しい ' + plan.changed.length + ' 問の記録' : '', plan.addM.length ? 'この端末にない模試 ' + plan.addM.length + ' 回分の結果' : ''].filter(Boolean).join('と');
-  if (!(await ask(from + 'の記録（' + (typeof o.at === 'number' ? fmtAt(o.at) + ' に書き出し' : '書き出した日時は不明') + '）から、' + what + 'を取り込みます。問題ごとに新しいほうの記録を残すので、この端末で解いた新しい記録は消えません。', '取り込む'))) return;
   applyMerge(plan); noteSync('in');
-  toast(what + 'を取り込みました');
+  toast(from + 'の記録から、' + what + 'を取り込みました');
   if (view === 'home' || view === 'select' || view === 'mock') go(view);
 }
 let dlNs;
@@ -509,7 +510,7 @@ async function exportFile() {
 }
 async function copyRecords() {
   const text = syncText();
-  try { await navigator.clipboard.writeText(text); noteSync('out'); toast(PWA ? '記録をコピーしました。Claude 版の「貼り付けて読み込む」で取り込めます' : '記録をコピーしました。スマホ版の「コピーした記録を読み込む」で取り込めます'); }
+  try { await navigator.clipboard.writeText(text); noteSync('out'); toast(PWA ? '記録をコピーしました。Claude 版の「ここに貼り付け」の欄に貼り付けると取り込めます' : '記録をコピーしました。スマホ版の「コピーした記録を読み込む」で取り込めます'); }
   catch (e) { await textDialog('自動でコピーできませんでした。この欄の文字を全部選んでコピーしてください。', text, true); noteSync('out'); }
 }
 function textDialog(title, value, readonly) {
@@ -526,10 +527,34 @@ function textDialog(title, value, readonly) {
     ta.focus(); if (readonly) ta.select();
   });
 }
+// 貼り付け欄：貼り付けた時点で取り込む（ボタンを押し直さなくてよい）
+function pasteBox(label, done) {
+  const ta = h('textarea', {class:'paste', rows:'2', spellcheck:'false', autocomplete:'off', 'aria-label':label, placeholder:label});
+  const take = text => {
+    ta.value = ''; ta.blur();
+    if (!parseSync(text)) { toast('このアプリの記録として読み込めませんでした。「記録をコピー」でコピーしたものを貼り付けてください'); return; }
+    if (done) done();
+    importText(text);
+  };
+  ta.addEventListener('paste', e => { if (!e.clipboardData) return; e.preventDefault(); take(e.clipboardData.getData('text/plain')); });
+  ta.addEventListener('input', () => { if (parseSync(ta.value)) take(ta.value); });
+  return ta;
+}
+function pasteDialog(msg) {
+  const close = () => { document.removeEventListener('keydown', key); m.remove(); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  const box = pasteBox('ここに貼り付け', close);
+  const m = h('div', {class:'modal dlg'}, h('div', {class:'card', role:'dialog', 'aria-modal':'true', 'aria-label':'コピーした記録を貼り付ける'},
+    h('p', {style:'margin:0 0 8px'}, msg), box,
+    h('div', {class:'row', style:'justify-content:flex-end;margin-top:12px'}, h('button', {type:'button', class:'btn', onclick:close}, 'やめる'))));
+  document.body.append(m); document.addEventListener('keydown', key);
+  box.focus();
+}
 async function pasteImport() {
-  let text = '';
-  if (PWA) { try { text = await navigator.clipboard.readText(); } catch (e) { text = ''; } }
-  if (!parseSync(text)) { const v = await textDialog('コピーした記録を、この欄に貼り付けてください（欄を長押しして「貼り付け」）。', '', false); if (v == null) return; text = v; }
+  let text = null;
+  if (navigator.clipboard && navigator.clipboard.readText) { try { text = await navigator.clipboard.readText(); } catch (e) { text = null; } }
+  if (text == null) { pasteDialog('クリップボードを直接読めませんでした。下の欄を長押しして「貼り付け」を押すと、そのまま取り込みます。'); return; }
+  if (!parseSync(text)) { toast('コピーした記録が見つかりませんでした。' + (PWA ? 'Claude 版' : 'スマホ版') + 'で「記録をコピー」を押してから、もう一度押してください'); return; }
   importText(text);
 }
 function syncCard() {
@@ -537,19 +562,18 @@ function syncCard() {
   const fin = h('input', {type:'file', accept:'.json,application/json,text/plain', hidden:true, 'aria-hidden':'true',
     onchange: async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) importText(await f.text()); }});
   const how = PWA
-    ? ['スマホ版の記録を Claude 版へ送るとき：ここで「ファイルに書き出す」を押し、Claude 版の「ファイルから読み込む」でそのファイル（ダウンロードフォルダにあります）を選びます。',
-       'Claude 版の記録を受け取るとき：Claude 版で「記録をコピー」を押し、ここで「コピーした記録を読み込む」を押します。']
-    : ['スマホ版の記録を取り込むとき：スマホ版で「ファイルに書き出す」を押し、ここで「ファイルから読み込む」でそのファイル（ダウンロードフォルダにあります）を選びます。',
-       'ここの記録をスマホ版へ送るとき：ここで「記録をコピー」を押し、スマホ版の「コピーした記録を読み込む」を押します。'];
+    ? ['Claude 版へ送るとき：ここで「記録をコピー」を押し、Claude 版の「ここに貼り付け」の欄を長押しして「貼り付け」を押します。それで取り込みまで終わります。',
+       'Claude 版の記録を受け取るとき：Claude 版で「記録をコピー」を押し、ここで「コピーした記録を読み込む」を押します。押した時点で取り込みます。']
+    : ['スマホ版の記録を取り込むとき：スマホ版で「記録をコピー」を押し、下の「ここに貼り付け」の欄を長押しして「貼り付け」を押します。それで取り込みまで終わります。',
+       'ここの記録をスマホ版へ送るとき：ここで「記録をコピー」を押し、スマホ版の「コピーした記録を読み込む」を押します。押した時点で取り込みます。'];
   return h('div', {class:'card sync', id:'sync'}, h('h2', null, other + 'と記録を合わせる'),
     how.map(t=>h('p', {class:'small', style:'margin:0 0 6px'}, t)),
     h('p', {class:'small mute', style:'margin:0'}, '読み込むときは、問題ごとに新しいほうの記録を残します。どちらで解いた記録も消えず、同じものを 2 回読み込んでも増えません。'),
     h('h3', null, '書き出す'),
-    h('div', {class:'row'}, PWA ? [h('button', {type:'button', class:'btn main', onclick:exportFile}, 'ファイルに書き出す'), h('button', {type:'button', class:'btn', onclick:copyRecords}, '記録をコピー')]
-                                : [h('button', {type:'button', class:'btn main', onclick:copyRecords}, '記録をコピー'), h('button', {type:'button', class:'btn', onclick:exportFile}, 'ファイルに書き出す')]),
+    h('div', {class:'row'}, h('button', {type:'button', class:'btn main', onclick:copyRecords}, '記録をコピー'), h('button', {type:'button', class:'btn', onclick:exportFile}, 'ファイルに書き出す')),
     h('h3', null, '読み込む'),
-    h('div', {class:'row'}, PWA ? [h('button', {type:'button', class:'btn main', onclick:pasteImport}, 'コピーした記録を読み込む'), h('button', {type:'button', class:'btn', onclick:()=>fin.click()}, 'ファイルから読み込む')]
-                                : [h('button', {type:'button', class:'btn main', onclick:()=>fin.click()}, 'ファイルから読み込む'), h('button', {type:'button', class:'btn', onclick:pasteImport}, '貼り付けて読み込む')]),
+    PWA ? h('div', {class:'row'}, h('button', {type:'button', class:'btn main', onclick:pasteImport}, 'コピーした記録を読み込む'), h('button', {type:'button', class:'btn', onclick:()=>fin.click()}, 'ファイルから読み込む'))
+        : [pasteBox('ここに貼り付け（スマホは長押し→「貼り付け」、パソコンは Ctrl+V）'), h('div', {class:'row', style:'margin-top:8px'}, h('button', {type:'button', class:'btn', onclick:()=>fin.click()}, 'ファイルから読み込む'))],
     fin,
     h('p', {class:'small mute', id:'synclast', style:'margin:10px 0 0'}, syncLastText()));
 }
@@ -592,7 +616,7 @@ $('#zclose').addEventListener('click', () => { $('#zoom').hidden = true; });
 $('#zmore').addEventListener('click', () => { const b = $('#zbody'); b.classList.toggle('big'); $('#zmore').textContent = b.classList.contains('big') ? '元の大きさ' : 'さらに拡大'; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#zoom').hidden) $('#zoom').hidden = true; });
 let toastT = null;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), 3200); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), Math.max(3200, msg.length * 80)); }
 function ask(msg, yes) {
   return new Promise(res => {
     const m = $('#modal'); $('#mt').textContent = msg; $('#myes').textContent = yes || 'はい'; m.hidden = false; $('#myes').focus();
