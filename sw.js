@@ -1,6 +1,6 @@
 // オフライン版の Service Worker：アプリの全ファイルを端末に保存し、電波がなくても開けるようにする
-const V = 'sc-a2-368bf9f00668';
-const FILES = ["./", "index.html", "manifest.webmanifest", "R04A-22-flow.png", "R05A-17-net.png", "R06H-24-a.png", "R06H-24-e.png", "R06H-24-i.png", "R06H-24-u.png", "exams.json", "icon-b-192.png", "icon-b-512.png", "maskable-b-512.png", "questions.json"];
+const V = 'sc-a2-45ee5ad62ee1';
+const FILES = ["./", "index.html", "manifest.webmanifest", "R04A-22-flow.png", "R05A-17-net.png", "R06H-24-a.png", "R06H-24-e.png", "R06H-24-i.png", "R06H-24-u.png", "applied.json", "exams.json", "icon-b-192.png", "icon-b-512.png", "maskable-b-512.png", "questions.json"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('sc-a2-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));

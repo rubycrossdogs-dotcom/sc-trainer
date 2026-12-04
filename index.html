@@ -56,6 +56,10 @@ h3{font-size:16px;margin:0 0 6px}
 .sheet section{flex:1 1 300px;max-width:380px}
 .sheet h3{font-size:14px;color:var(--mute);font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.grid.dense{grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px}
+.grid.dense .cellq{font-size:13px;border-radius:8px}
+.glbl{margin:12px 0 6px;font-size:13px;font-weight:700;color:var(--mute)}
+.glbl:first-child{margin-top:0}
 .cellq{position:relative;aspect-ratio:1/1;border-radius:10px;border:2px solid var(--mark);background:var(--card);font-weight:700;font-size:15px;color:var(--mark);display:grid;place-items:center}
 .cellq.s-unrated{background:var(--soft);border-color:var(--gray);color:var(--ink)}
 .cellq.r-good{background:var(--ok);border-color:var(--ok);color:var(--onOk)}
@@ -299,7 +303,7 @@ textarea.paste::placeholder{color:var(--mark);opacity:1;font-weight:700}
 <script>window.SC_PWA = true;</script>
 <script>
 {
-let EX = [], QS = [];
+let EX = [], QS = [], AQ = [];
 const PWA = !!window.SC_PWA;
 const MAJORS = ['セキュリティ','ネットワーク','データベース','システム開発技術','ソフトウェア開発管理技術','サービスマネジメント','システム監査'];
 const MINORS = ['暗号','認証・アクセス制御','攻撃手法','対策技術','運用・脅威情報','規格・ガイドライン・法令'];
@@ -308,7 +312,9 @@ const RC = {'覚えた':'r-good','あいまい':'r-mid','苦手':'r-weak'};
 const MIX = [['セキュリティ',17],['ネットワーク',3],['データベース',1],['システム開発技術',1],['ソフトウェア開発管理技術',1],['サービスマネジメント',1],['システム監査',1]];
 const LS = 'sc-a2-trainer-v1';
 let exIdx = new Map(), G = new Map(), GIDS = [], HAY = new Map();
-const exOf = c => EX.find(e=>e.code===c) || {name:c, short:c};
+const APPLIED = {code:'OYO', name:'選択肢の当てはめ', short:'応用'};
+const exOf = c => c === 'OYO' ? APPLIED : EX.find(e=>e.code===c) || {name:c, short:c};
+const qsOf = code => code === 'OYO' ? AQ : QS.filter(q=>q.exam === code);
 const rep = g => G.get(g)[0];
 const vq = (g, ex) => (ex && G.get(g).find(x=>x.exam === ex)) || rep(g);
 function indexData() {
@@ -316,7 +322,8 @@ function indexData() {
   G = new Map();
   for (const q of QS) { if (!G.has(q.group)) G.set(q.group, []); G.get(q.group).push(q); }
   for (const l of G.values()) l.sort((a,b)=>exIdx.get(a.exam)-exIdx.get(b.exam) || a.no-b.no);
-  GIDS = [...G.keys()].sort((a,b)=>{const x=rep(a),y=rep(b);return exIdx.get(x.exam)-exIdx.get(y.exam) || x.no-y.no;});
+  for (const q of AQ) G.set(q.group, [q]);
+  GIDS = [...new Set(QS.map(q=>q.group))].sort((a,b)=>{const x=rep(a),y=rep(b);return exIdx.get(x.exam)-exIdx.get(y.exam) || x.no-y.no;});
   HAY = new Map(GIDS.map(g=>[g, G.get(g).map(hay).join(' ')]));
 }
 const $ = s => document.querySelector(s);
@@ -822,7 +829,7 @@ function resTable(t) {
 }
 function qCard(g, q, st) {
   const box = h('div');
-  const meta = h('div', {class:'meta'}, h('span', {class:'chip src'}, srcLabel(q)), q.src !== 'past' ? h('span', {class:'chip warn'}, 'オリジナル') : null, st.mode === 'mock' ? null : chipsFor(q));
+  const meta = h('div', {class:'meta'}, h('span', {class:'chip src'}, srcLabel(q)), q.src === 'applied' ? h('span', {class:'chip'}, '当てはめ') : q.src !== 'past' ? h('span', {class:'chip warn'}, 'オリジナル') : null, st.mode === 'mock' ? null : chipsFor(q));
   const r = prog[g];
   if (st.mode !== 'mock') {
     if (r && r.rate) meta.append(h('span', {class:'chip '+RC[r.rate]}, r.rate));
@@ -831,6 +838,8 @@ function qCard(g, q, st) {
   box.append(meta);
   const list = G.get(g);
   if (list.length > 1) box.append(h('p', {class:'recl'}, 'この問題は '+list.length+' 回出ています（'+list.map(shortLabel).join('、')+'）'));
+  const orig = q.src === 'applied' && G.has(q.from) ? rep(q.from) : null;
+  if (orig) box.append(h('p', {class:'recl'}, srcLabel(orig)+'の選択肢を使った問題です。'));
   if (st.mode !== 'mock') box.append(recLine(g));
   box.append(h('p', {class:'stem'}, rich(q.stem)));
   for (const b of q.blocks || []) { const el = blockEl(b); if (el) box.append(el); }
@@ -863,7 +872,7 @@ function qCard(g, q, st) {
   if (st.done) {
     const ok = st.pick === q.ans;
     box.append(h('p', {class:'res '+(ok?'ok':'ng')}, !st.pick ? '未解答でした。正解は「'+q.ans+'」です' : ok ? '正解です' : '不正解でした。正解は「'+q.ans+'」です'));
-    box.append(h('div', {class:'why'}, h('h3', null, '正解の理由'), h('p', null, q.exp)));
+    box.append(h('div', {class:'why'}, h('h3', null, '正解の理由'), h('p', null, q.exp), orig ? h('p', {class:'small mute', style:'margin:8px 0 0'}, '元の問題（'+shortLabel(orig)+'）では、「'+orig.ans+'」の'+q.fromX+'が答えでした。') : null));
     box.append(rateBox(g), memoBox(g));
   }
   return box;
@@ -905,7 +914,7 @@ async function startPractice(gids, label) {
 function curQ() { const g = session.ids[session.i]; return [g, vq(g, session.scope)]; }
 function leavePractice() { if (session && session.scope) { session = null; saveState(); } go('home'); }
 const KIND = {new:'未着手', all:'通し', weak:'苦手とあいまい'};
-function examGroups(code) { return [...new Set(QS.filter(q=>q.exam === code).sort((a,b)=>a.no-b.no).map(q=>q.group))]; }
+function examGroups(code) { return [...new Set(qsOf(code).slice().sort((a,b)=>a.no-b.no).map(q=>q.group))]; }
 async function startExamRun(code, kind) {
   const e = exOf(code);
   let ids = examGroups(code);
@@ -974,27 +983,31 @@ function cellBtn(q) {
 }
 let openEx = null;
 function examCard(e) {
-  const eq = QS.filter(q=>q.exam === e.code).sort((a,b)=>a.no-b.no);
+  const eq = qsOf(e.code).slice().sort((a,b)=>a.no-b.no);
   const gs = examGroups(e.code);
   const c = {new:0, unrated:0, '覚えた':0, 'あいまい':0, '苦手':0}; let n = 0, ok = 0;
   for (const g of gs) { c[stat(g)]++; const r = prog[g]; if (r) { n += r.n; ok += r.ok; } }
   const done = gs.length - c.new, weak = c['苦手'] + c['あいまい'];
   const run = runs[e.code], live = !!(run && run.i < run.ids.length);
+  const dueA = e.code === 'OYO' ? gs.filter(isDue) : [];
   const side = h('div', {class:'side'},
     n ? h('p', {style:'margin:0'}, h('strong', null, '正答率 '+Math.round(ok / n * 100)+'%'), '（'+n+' 回解いて '+ok+' 回正解）') : null,
     h('p', {class:'counts'}, ['覚えた','あいまい','苦手'].map(k=>h('span', null, k+' '+c[k])), h('span', null, '未評価 '+c.unrated), h('span', null, '未着手 '+c.new)));
   if (live) { const cq = vq(run.ids[run.i], e.code); side.append(h('button', {type:'button', class:'btn main', onclick:()=>resumeRun(e.code)}, '続きから（'+KIND[run.kind]+'・問'+cq.no+'から、残り'+(run.ids.length - run.i)+'問）')); }
+  if (e.code === 'OYO') side.append(h('button', {type:'button', class:'btn'+(!live && dueA.length ? ' main' : ''), disabled: !dueA.length, onclick:()=>startPractice(dueA, e.name+'・今日の復習')}, dueA.length ? '今日の復習を解く（'+dueA.length+'問）' : '今日の復習はありません'));
   side.append(
-    h('button', {type:'button', class:'btn'+(live ? '' : ' main'), disabled: !c.new, onclick:()=>startExamRun(e.code, 'new')}, c.new ? '未着手から解く（'+c.new+'問）' : '未着手の問題はありません'),
+    h('button', {type:'button', class:'btn'+(live || dueA.length ? '' : ' main'), disabled: !c.new, onclick:()=>startExamRun(e.code, 'new')}, c.new ? '未着手から解く（'+c.new+'問）' : '未着手の問題はありません'),
     h('button', {type:'button', class:'btn', onclick:()=>startExamRun(e.code, 'all')}, '問1から通しで解く（'+gs.length+'問）'),
     h('button', {type:'button', class:'btn', disabled: !weak, onclick:()=>startExamRun(e.code, 'weak')}, '苦手とあいまいを解く（'+weak+'問）'));
   if (live) side.append(h('button', {type:'button', class:'link', onclick:()=>dropRun(e.code)}, '途中の演習を終わりにする'));
   const det = h('details', {class:'card exam'},
     h('summary', null,
       h('div', {class:'ehead'}, h('h2', {style:'margin:0'}, e.name), h('span', {class:'chev', 'aria-hidden':'true'}, '▼')),
-      h('div', {class:'sumr'}, h('span', null, '解いた '+done+' / '+gs.length+' 問'), weak ? h('span', null, '苦手とあいまい '+weak+' 問') : null, live ? h('span', {class:'live'}, '途中の演習あり') : null),
+      h('div', {class:'sumr'}, h('span', null, '解いた '+done+' / '+gs.length+' 問'), weak ? h('span', null, '苦手とあいまい '+weak+' 問') : null, dueA.length ? h('span', null, '今日の復習 '+dueA.length+' 問') : null, live ? h('span', {class:'live'}, '途中の演習あり') : null),
       h('div', {class:'bar', 'aria-hidden':'true'}, h('span', {style:'width:'+Math.round(done / gs.length * 100)+'%'}))),
-    h('div', {class:'ebody'}, h('div', {class:'grid'}, eq.map(cellBtn)), side));
+    e.code === 'OYO'
+      ? h('div', {class:'ebody'}, side, h('div', null, EX.map(x=>{ const sub = eq.filter(q=>q.from.slice(0, 4) === x.code); return sub.length ? [h('p', {class:'glbl'}, x.name+'の選択肢から（'+sub.length+'問）'), h('div', {class:'grid dense'}, sub.map(cellBtn))] : []; }).flat()))
+      : h('div', {class:'ebody'}, h('div', {class:'grid'}, eq.map(cellBtn)), side));
   det.open = openEx.has(e.code);
   det.addEventListener('toggle', () => { det.open ? openEx.add(e.code) : openEx.delete(e.code); });
   return det;
@@ -1017,6 +1030,11 @@ function renderHome() {
   kids.push(h('p', {class:'small mute', style:'margin:-4px 0 10px'}, '回の名前を押すと、問題のマスと解き方のボタンが開きます。'));
   kids.push(h('div', {class:'legend', style:'margin:0 0 12px'}, h('span', null, h('b', {class:'r-good'}), '覚えた'), h('span', null, h('b', {class:'r-mid'}), 'あいまい'), h('span', null, h('b', {class:'r-weak'}), '苦手'), h('span', null, h('b', {class:'s-unrated'}), '未評価'), h('span', null, h('b'), '未着手'), h('span', null, '● 質問メモ')));
   for (const e of EX) if (QS.some(q=>q.exam === e.code)) kids.push(examCard(e));
+  if (AQ.length) {
+    kids.push(h('h2', {class:'sec'}, '応用問題集'));
+    kids.push(h('p', {class:'small mute', style:'margin:-4px 0 10px'}, '過去問の選択肢のうち、ほかの技術や規定の説明になっているものを使って、「〇〇はどれか」と問い直した問題です。元の問題と同じ選択肢から、別の答えを選びます。'));
+    kids.push(examCard(APPLIED));
+  }
   let tot = 0, okc = 0; for (const g of GIDS) { const r = prog[g]; if (r) { tot += r.n; okc += r.ok; } }
   kids.push(h('div', {class:'card'}, h('h2', null, '全体の記録'),
     h('div', {class:'stats'},
@@ -1190,7 +1208,9 @@ function renderMres(m) {
 async function boot() {
   try {
     const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+    const ap = get('applied.json').catch(() => []);
     [EX, QS] = await Promise.all([get('exams.json'), get('questions.json')]);
+    AQ = Array.isArray(await ap) ? await ap : [];
   } catch (e) {
     $('#v-home').replaceChildren(h('p', {class:'loading'}, '問題データを読み込めませんでした。ページを開き直してください。'));
     return;
