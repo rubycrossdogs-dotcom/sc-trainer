@@ -10,6 +10,8 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // 同じサイトの pm/ には、午後演習のオフライン版（別のアプリ）がある。そちらは自分の Service Worker が扱うので、ここでは触らない
+  if (url.origin === self.location.origin && url.pathname.startsWith(new URL('pm/', self.registration.scope).pathname)) return;
   if (url.origin === self.location.origin) {
     e.respondWith(caches.open(V).then(c => c.match(req, {ignoreSearch: true}).then(hit => hit || (req.mode === 'navigate' ? c.match('./') : null)).then(hit => hit || fetch(req))));
   } else if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
