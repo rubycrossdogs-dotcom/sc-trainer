@@ -76,6 +76,45 @@ button.pc:hover{border-color:var(--mark)}
 .pc .ti{font-weight:700;font-size:17px;line-height:1.45}
 .pc .te{font-size:13px;color:var(--mute);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pc .row{gap:6px}
+/* ジャンル（主題・副題）。明るいほうの色は PC 版と同じ。--g が文字と丸印、--gb が主題の地、--gl が枠 */
+.g-web{--g:#1f5fae;--gb:#e9f1fc;--gl:#c4d8f2}
+.g-network{--g:#6a3fae;--gb:#f2edfb;--gl:#d9ccf0}
+.g-incident{--g:#b0480f;--gb:#fdefe5;--gl:#f1cdb4}
+.g-dev{--g:#2b7a3b;--gb:#eaf5ec;--gl:#c4e2ca}
+.g-crypto{--g:#0b6c84;--gb:#e2f3f8;--gl:#b7dde8}
+.g-mgmt{--g:#9b2c63;--gb:#fbedf4;--gl:#edc8da}
+@supports (color:light-dark(#000,#fff)){
+.g-web{--g:light-dark(#1f5fae,#8fbcf7);--gb:light-dark(#e9f1fc,#15263d);--gl:light-dark(#c4d8f2,#2b4a75)}
+.g-network{--g:light-dark(#6a3fae,#c5aaf5);--gb:light-dark(#f2edfb,#271d3f);--gl:light-dark(#d9ccf0,#4a3876)}
+.g-incident{--g:light-dark(#b0480f,#f4a678);--gb:light-dark(#fdefe5,#392113);--gl:light-dark(#f1cdb4,#6e4127)}
+.g-dev{--g:light-dark(#2b7a3b,#84d496);--gb:light-dark(#eaf5ec,#15301b);--gl:light-dark(#c4e2ca,#2c5a37)}
+.g-crypto{--g:light-dark(#0b6c84,#74cfe3);--gb:light-dark(#e2f3f8,#0e2d36);--gl:light-dark(#b7dde8,#1f5767)}
+.g-mgmt{--g:light-dark(#9b2c63,#f39ac2);--gb:light-dark(#fbedf4,#391726);--gl:light-dark(#edc8da,#6e2d4b)}
+}
+.grow{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px}
+.grole{font-size:12px;color:var(--mute)}
+.gchip+.grole{margin-left:6px}
+.gchip{display:inline-flex;align-items:center;gap:5px;font-size:13px;line-height:1.5;padding:1px 9px;border-radius:5px;border:1px solid var(--gl);background:var(--card);color:var(--g)}
+.gchip::before,.gbtn:not(.all)::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--g);flex:none}
+.gchip.main{background:var(--gb);font-weight:700}
+.gchip[data-match]{border-color:var(--g);box-shadow:0 0 0 1px var(--g)}
+.gfilter{padding:2px 14px}
+.gfilter summary{list-style:none;cursor:pointer;position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:48px;padding:8px 34px 8px 0}
+.gfilter summary::-webkit-details-marker{display:none}
+.gfilter .gft{font-weight:700;font-size:15px;white-space:nowrap}
+.gfilter .gcur{font-size:14px;color:var(--mute)}
+.gfilter summary .gchip{min-width:0}
+.gfilter summary .chev{position:absolute;right:2px;top:50%;line-height:1;color:var(--mute);transform:translateY(-50%);transition:transform .2s}
+.gfilter details[open] summary .chev{transform:translateY(-50%) rotate(180deg)}
+.gbtns{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 12px}
+.gbtn{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:40px;padding:5px 12px;border-radius:10px;border:1px solid var(--gl,var(--line));background:var(--card);color:var(--g,var(--ink));font-size:14px;line-height:1.35;text-align:left}
+.gbtn[aria-pressed=true]{background:var(--gb,var(--tint));border-color:var(--g,var(--mark));box-shadow:0 0 0 1px var(--g,var(--mark));font-weight:700}
+.gbtn.all[aria-pressed=true]{color:var(--mark)}
+.gcnt{flex:none;font-size:12px;font-weight:400;color:var(--mute);white-space:nowrap}
+.gopt{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;padding:2px 0 8px;border-top:1px solid var(--line);font-size:14px}
+.gopt label{display:inline-flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
+.gopt input{width:20px;height:20px;accent-color:var(--mark);flex:none}
+.gopt .gsum{color:var(--mute)}
 .meter{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;display:flex}
 .meter span{display:block;height:100%}
 .meter .o{background:var(--ok)}.meter .d{background:var(--mid)}.meter .x{background:var(--ng)}.meter .n{background:var(--rule);opacity:.55}
@@ -227,6 +266,48 @@ textarea.ans-in{min-height:76px;resize:vertical;display:block}
 .ans-in:disabled,.ans-in[readonly]{background:var(--soft);color:var(--ink);opacity:1}
 .cnt{font-size:12px;color:var(--mute);text-align:right;margin-top:2px;font-variant-numeric:tabular-nums}
 .cnt.over{color:var(--ng);font-weight:700}
+/* 図で答える設問（解答例を画面の図で出す）と、○×を入れる表の設問 */
+.dwn{font-size:13px;color:var(--mute);line-height:1.6;margin:0 0 8px}
+.dwcap{font-size:12px;color:var(--mute);margin:10px 0 4px}
+.gridw{overflow-x:auto;margin:0 0 2px}
+table.t.grid{margin:0;width:100%;font-size:14px;font-weight:400}
+table.t.grid th{min-width:0;padding:5px 6px;vertical-align:middle;white-space:normal;overflow-wrap:anywhere}
+table.t.grid thead th{font-size:12px;line-height:1.35}
+table.t.grid td.c{padding:3px;vertical-align:middle;width:22%}
+.gcell{display:block;width:100%;min-width:44px;min-height:42px;border:1px solid var(--rule);border-radius:8px;background:var(--card);font-size:19px;line-height:1}
+td.gshow{min-width:44px;height:40px;font-size:18px;background:var(--card)}
+td.gshow.ok{background:var(--okT);color:var(--ok)}
+td.gshow.ng{background:var(--ngT);color:var(--ng);font-weight:700}
+td.gshow.none{color:var(--mute)}
+.scr{display:grid;gap:8px;width:100%;max-width:340px;padding:12px 14px 14px;border:1.5px solid var(--ink);border-radius:2px;background:var(--card);color:var(--ink);font-size:15px;font-weight:400;line-height:1.5;white-space:normal}
+.scr-t{display:block;text-align:center;margin-bottom:2px;overflow-wrap:anywhere}
+.scr-r{display:flex;flex-wrap:wrap;min-width:0;align-items:center;gap:4px 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.scr-i{flex:none;display:inline-block;height:1.7em;min-width:2.6em;max-width:100%;border:1.5px solid var(--ink)}
+.scr-i.txt{height:auto;min-height:1.7em;padding:0 6px;flex:0 1 auto}
+.scr-s{flex:0 1 auto;display:inline-flex;justify-content:flex-end;width:10em;max-width:100%;height:1.7em;border:1.5px solid var(--ink)}
+.scr-s i{font-style:normal;font-size:.75em;display:grid;place-items:center;padding:0 6px;border-left:1.5px solid var(--ink)}
+.scr-bs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 10px;margin-top:6px}
+.scr-b{min-width:3.4em;padding:2px 12px;border:1.5px solid var(--ink);border-radius:9px;text-align:center;overflow-wrap:anywhere}
+.scr.empty{border-style:dashed;border-color:var(--rule);color:var(--mute);font-size:13px;min-height:120px;place-items:center;text-align:center}
+.scr button.scr-b{background:var(--card);color:var(--ink);font:inherit;min-height:38px}
+.scr .prow{display:block;width:100%;min-height:38px;padding:3px 0;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-align:left}
+.scr .prow:active,.scr button.scr-b:active{background:var(--soft)}
+.scr .px{background:var(--ngT);outline:1.5px solid var(--ng);outline-offset:2px;border-radius:4px}
+.scr .pxw{display:flex;align-items:center;gap:8px}
+.scr .pxw>.px{flex:1 1 auto;min-width:0}
+.scr .pxt{flex:none;font-size:11px;font-weight:700;color:var(--ng)}
+.ptray{display:flex;flex-wrap:wrap;gap:6px}
+.ptile{display:inline-flex;align-items:center;gap:5px;max-width:100%;min-height:44px;padding:4px 9px;border:1px solid var(--rule);border-radius:10px;background:var(--card);color:var(--ink);font-size:13px;font-weight:400;line-height:1.4;text-align:left}
+.ptile .scr-i{width:2.4em!important;min-width:0;height:1.5em}
+.ptile .scr-s{width:4.6em;height:1.5em}
+.ptile .scr-b{min-width:0;padding:1px 9px}
+.ptile .scr-r{gap:3px 4px}
+.ptile>.scr-t{margin:0}
+.ptile .scr-i,.ptile .scr-s,.ptile .scr-b{border-width:1.2px}
+.ptile[aria-pressed=true]{background:var(--tint);border-color:var(--mark);box-shadow:0 0 0 1px var(--mark)}
+.ptile[aria-pressed=true]::after{content:"✓";flex:none;color:var(--mark);font-weight:700}
+.ptile.miss{border-style:dashed;border-color:var(--ng);background:var(--ngT)}
+.ptag{flex:none;font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px;line-height:1.5}
 .chs{display:grid;gap:6px}
 .chs label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-height:44px;line-height:1.6}
 .chs label.on{border-color:var(--mark);background:var(--tint)}
@@ -283,10 +364,15 @@ textarea.paste::placeholder{color:var(--mark);opacity:1;font-weight:700}
 <div class="zbody" id="zbody"><img id="zimg" alt=""></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>window.SC_PWA = true;</script>
+<script>window.SC_PWA = true; window.SC_VER = "2026-12-23 21:23";</script>
 <script>
 {
-const PWA = !!window.SC_PWA;
+// SHELL：GitHub のサイトから読んだページ（オフライン版）が、Android アプリの枠（WebView）の中で動いているとき。
+//        枠は「…/pm/?app=1」を開く。中身はサイトにあるので、新しい版は Service Worker がアプリの中で取り込む
+// APK  ：アプリの中で動いているとき（端末の「戻る」を自分で受ける、ファイルの書き出しは出さない など）
+const BUNDLED = !!window.SC_APK;  // 中身を全部アプリのファイルに入れてある、前の作りのアプリ版
+const SHELL = !!window.SC_PWA && (/[?&]app=1(?:&|$)/.test(location.search) || /; wv\)/.test(navigator.userAgent));
+const APK = BUNDLED || SHELL, PWA = !!window.SC_PWA || BUNDLED, EMB = window.SC_DATA || null;
 const APP = 'sc-pm-trainer', LS = 'sc-pm-mobile-v1', SYNC = 'sc-pm-mobile-sync', POS = 'sc-pm-mobile-pos';
 const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2, '0');
@@ -431,10 +517,12 @@ function stats(id) {
   const p = byId(id), r = recs[id], n = p ? p.items : 0;
   const s = {n, done: 0, o: 0, d: 0, x: 0, rv: 0, ans: 0};
   if (!r) return s;
-  for (const k of Object.keys(r.o)) if (r.o[k]) s.done++;
-  for (const v of Object.values(r.g)) if (v === 'o') s.o++; else if (v === 'd') s.d++; else if (v === 'x') s.x++;
-  for (const v of Object.values(r.rv)) if (v) s.rv++;
-  for (const v of Object.values(r.a)) if (String(v || '').trim()) s.ans++;
+  // いまある小問の記録だけ数える（解答欄の形を直して小問の分け方が変わると、前の小問の記録が残るため）
+  const ok = p && Array.isArray(p.ids) ? new Set(p.ids) : null, has = k => !ok || ok.has(k);
+  for (const k of Object.keys(r.o)) if (r.o[k] && has(k)) s.done++;
+  for (const [k, v] of Object.entries(r.g)) if (has(k)) { if (v === 'o') s.o++; else if (v === 'd') s.d++; else if (v === 'x') s.x++; }
+  for (const [k, v] of Object.entries(r.rv)) if (v && has(k)) s.rv++;
+  for (const [k, v] of Object.entries(r.a)) if (has(k) && String(v || '').trim()) s.ans++;
   s.done = Math.min(s.done, n || s.done);
   return s;
 }
@@ -446,6 +534,48 @@ const statLine = s => '確認 ' + s.done + ' / ' + s.n + (s.o + s.d + s.x ? '・
 
 // ---- 一覧 ----
 let view = 'home';
+// ジャンル（PC 版の genres.ts と同じ並びと名前）。絞り込みは見え方の設定なので、学習の記録には入れない。
+// 問題を開いて戻っても残り、アプリ（タブ）を閉じると「すべて」に戻る
+const GENRES = [['web', 'Web系'], ['network', 'ネットワーク系'], ['incident', 'インシデント系'], ['dev', '開発・サプライチェーン・マネジメント系'], ['crypto', '暗号・鍵管理系'], ['mgmt', '管理系']];
+const GLABEL = Object.fromEntries(GENRES), GF = 'sc-pm-mobile-genre';
+let gf = {g: null, sub: true}, gfClosed = new Set(), gfOpen = false;
+try { const o = JSON.parse(sessionStorage.getItem(GF) || 'null'); if (o && typeof o === 'object') gf = {g: GLABEL[o.g] ? o.g : null, sub: o.sub !== false}; } catch (e) {}
+const gRole = (p, g) => p.genre === g ? 'main' : (p.sub || []).includes(g) ? 'sub' : '';
+const gMatch = p => { if (!gf.g) return true; const r = gRole(p, gf.g); return r === 'main' || (gf.sub && r === 'sub'); };
+function setGf(next, focus) {
+  gf = next; gfClosed = new Set();
+  try { sessionStorage.setItem(GF, JSON.stringify(gf)); } catch (e) {}
+  renderHome();
+  const el = focus && document.querySelector(focus); if (el) el.focus({preventScroll: true});
+}
+function genreRow(p) {
+  if (!p.genre) return null;
+  const chip = (g, role) => h('span', {class: 'gchip ' + role + ' g-' + g, 'data-match': gf.g === g}, GLABEL[g] || g);
+  const sub = (p.sub || []).filter(g => g !== p.genre);
+  return h('span', {class: 'grow'}, h('span', {class: 'grole'}, '主題'), chip(p.genre, 'main'), sub.length ? [h('span', {class: 'grole'}, '副題'), sub.map(g => chip(g, 'sub'))] : null);
+}
+function genreBar() {
+  if (!IDX.problems.some(p => p.genre)) return null;
+  const cnt = {}; for (const [g] of GENRES) cnt[g] = {m: 0, s: 0};
+  for (const p of IDX.problems) for (const [g] of GENRES) { const r = gRole(p, g); if (r === 'main') cnt[g].m++; else if (r === 'sub') cnt[g].s++; }
+  // スマホでは場所を取るので、ふだんは1行にたたんでおき、押すと6つのジャンルが開く。選ぶとまたたたむ
+  const btn = (g, label, count) => h('button', {type: 'button', class: 'gbtn ' + (g ? 'g-' + g : 'all'), 'data-g': g || 'all', 'aria-pressed': String(gf.g === g), onclick: () => { gfOpen = false; setGf({g, sub: gf.sub}, '.gfilter summary'); }}, h('span', null, label), h('span', {class: 'gcnt'}, count));
+  const c = gf.g && cnt[gf.g];
+  const det = h('details', {open: gfOpen},
+    h('summary', null, h('span', {class: 'gft'}, 'ジャンルで絞り込む'),
+      c ? h('span', {class: 'gchip main g-' + gf.g}, GLABEL[gf.g]) : h('span', {class: 'gcur'}, 'すべて'),
+      h('span', {class: 'chev', 'aria-hidden': 'true'}, '▼')),
+    h('div', {class: 'gbtns'}, btn(null, 'すべて', IDX.problems.length), GENRES.map(([g, label]) => btn(g, label, '主' + cnt[g].m + '・副' + cnt[g].s))));
+  det.addEventListener('toggle', () => { gfOpen = det.open; });
+  let opt = null;
+  if (c) {
+    const box = h('input', {type: 'checkbox', id: 'gsub', checked: gf.sub});
+    box.addEventListener('change', () => setGf({g: gf.g, sub: box.checked}, '#gsub'));
+    opt = h('div', {class: 'gopt'}, h('label', null, box, '副題の大問も出す'),
+      h('span', {class: 'gsum'}, gf.sub ? '主題 ' + c.m + '問・副題 ' + c.s + '問（計 ' + (c.m + c.s) + '問）' : '主題の ' + c.m + '問（副題の ' + c.s + '問は出していません）'));
+  }
+  return h('div', {class: 'card gfilter', role: 'group', 'aria-label': 'ジャンルで絞り込む'}, det, opt);
+}
 function show(v) {
   view = v;
   $('#v-home').hidden = v !== 'home';
@@ -461,6 +591,7 @@ function probCard(p) {
       p.dif ? h('span', {class: 'chip'}, 'AI難易度 ' + lv(p.dif)) : null,
       r && r.imp ? h('span', {class: 'chip k'}, '自分 ' + r.imp) : null),
     h('span', {class: 'ti'}, p.title),
+    genreRow(p),
     p.tags && p.tags.length ? h('span', {class: 'te'}, p.tags.join('、')) : null,
     meter(s),
     h('span', {class: 'small mute'}, statLine(s) + (r && r.last ? '・最終 ' + md(r.last) : '')));
@@ -475,20 +606,29 @@ function renderHome() {
       meter(s), h('p', {class: 'small mute', style: 'margin:6px 0 10px'}, statLine(s)),
       h('button', {type: 'button', class: 'btn main', onclick: () => openProb(lastP.id, settings.lastTab)}, '続きから解く')));
   }
+  out.push(genreBar());
+  // 絞り込み中は、当てはまる大問のある回を全部開いておく（閉じた回だけ覚える。ふだんの開閉は変えない）
+  const filtering = !!gf.g; let shown = 0;
   for (const t of IDX.terms) {
-    const ps = IDX.problems.filter(p => p.term === t.code);
+    const all = IDX.problems.filter(p => p.term === t.code), ps = all.filter(gMatch);
     if (!ps.length) continue;
+    shown += ps.length;
     const tot = ps.reduce((a, p) => { const s = stats(p.id); a.n += s.n; a.d += s.done; return a; }, {n: 0, d: 0});
-    const isOpen = settings.open[t.code] !== undefined ? !!settings.open[t.code] : (lastP ? lastP.term === t.code : t === IDX.terms[0]);
+    const isOpen = filtering ? !gfClosed.has(t.code) : settings.open[t.code] !== undefined ? !!settings.open[t.code] : (lastP ? lastP.term === t.code : t === IDX.terms[0]);
     const det = h('details', {class: 'term', open: isOpen},
-      h('summary', null, h('span', null, h('b', null, t.name), h('span', {class: 'tsum'}, ps.length + '問・確認 ' + tot.d + ' / ' + tot.n)), h('span', {class: 'chev', 'aria-hidden': 'true'}, '▼')),
+      h('summary', null, h('span', null, h('b', null, t.name), h('span', {class: 'tsum'}, (filtering ? ps.length + ' / ' + all.length : ps.length) + '問・確認 ' + tot.d + ' / ' + tot.n)), h('span', {class: 'chev', 'aria-hidden': 'true'}, '▼')),
       h('div', {class: 'plist'}, ps.map(probCard)));
-    det.addEventListener('toggle', () => { settings.open[t.code] = det.open; saveState(); });
+    det.addEventListener('toggle', () => {
+      if (filtering) { if (det.open) gfClosed.delete(t.code); else gfClosed.add(t.code); }
+      else { settings.open[t.code] = det.open; saveState(); }
+    });
     out.push(det);
   }
   if (!IDX.problems.length) out.push(h('p', {class: 'loading'}, 'まだ問題が入っていません。'));
+  else if (!shown) out.push(h('p', {class: 'loading'}, 'このジャンルの大問はありません。'));
   out.push(h('p', {class: 'small mute', id: 'mode', style: 'margin:20px 0 10px'}, modeText()));
   out.push(installCard(), syncCard());
+  if (PWA && !BUNDLED && window.SC_VER) out.push(h('p', {class: 'small mute', id: 'ver', style: 'margin:14px 0 0'}, verText()));
   out.push(h('footer', null, '問題文・図表・解答例の出典：独立行政法人情報処理推進機構（IPA）情報処理安全確保支援士試験 午後（' + IDX.terms.map(t => t.name).join('、') + '）。採点ポイント・解説・重要度・難易度は Claude が作成したもので、IPA によるものではありません。'));
   v.replaceChildren(...out.filter(Boolean));
 }
@@ -547,6 +687,7 @@ async function openProb(id, tab) {
   applyLayout();
   renderBody(); renderQs(); updProg();
   show('prob');
+  if (APK && !(history.state && history.state.p)) history.pushState({p: 1}, '');
   const vp = $('#v-prob'); vp.dataset.tab = tab === 'qs' ? 'qs' : 'body'; setTab(vp.dataset.tab, true);
   const pos = readPos()[id] || [0, 0];
   tabTop.body = pos[0]; tabTop.qs = pos[1];
@@ -555,11 +696,21 @@ async function openProb(id, tab) {
 }
 async function loadProb(id) {
   if (PROB.has(id)) return PROB.get(id);
+  if (EMB) { const e = EMB.q[id]; if (!e) throw new Error(id); PROB.set(id, e); return e; }
   const p = byId(id); const r = await fetch(p.file); if (!r.ok) throw new Error(id);
   const j = await r.json(); PROB.set(id, j); return j;
 }
 function leave() { savePos(); closeMenu(); saveState(); cur = null; show('home'); renderHome(); window.scrollTo(0, 0); }
-$('#pback').addEventListener('click', leave);
+// アプリ版：問題を開くときに履歴を1つ積む。端末の「戻る」で、開いているもの（図の拡大・確認・メニュー）を閉じ、なければ一覧に戻る
+function goList() { if (APK && history.state && history.state.p) history.back(); else leave(); }
+if (APK) window.addEventListener('popstate', () => {
+  const again = () => history.pushState({p: 1}, '');
+  if (!$('#zoom').hidden) { $('#zoom').hidden = true; again(); return; }
+  const modal = document.querySelector('.modal'); if (modal) { modal.remove(); again(); return; }
+  if (menuEl) { closeMenu(); again(); return; }
+  if (view === 'prob') leave();
+});
+$('#pback').addEventListener('click', goList);
 window.addEventListener('pagehide', savePos);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { savePos(); saveLocal(); } });
 
@@ -777,7 +928,7 @@ function sumEl() {
     h('div', {class: 'row'},
       s.done < s.n ? h('button', {type: 'button', class: 'btn', onclick: revealAll}, '残りの答えを全部見る') : null,
       h('button', {type: 'button', class: 'btn', onclick: resetAll}, '最初からやり直す'),
-      h('button', {type: 'button', class: 'btn', onclick: leave}, '一覧に戻る')));
+      h('button', {type: 'button', class: 'btn', onclick: goList}, '一覧に戻る')));
 }
 function updProg() {
   if (!cur) return;
@@ -790,6 +941,77 @@ function updProg() {
   }
   const ps = $('#psum'); if (ps) ps.replaceWith(sumEl());
   for (const [k, el] of cur.reg.blank) { const qid = cur.qreg.blank.get(k); if (qid) el.classList.toggle('done', !!recOf(cur.id).o[qid]); }
+}
+// ---- 図で答える設問（画面の図） ----
+// PC 版の解答例は、画面を文字で書いてある（1行＝画面の1段。［　　］＝入力欄で、空白の数で幅が変わる。［…▽］＝プルダウン、
+// （文字）だけの行＝ボタン）。それを IPA の解答例と同じように、画面の図にして出す
+const SCR_PART = /［([^［］]*)］|\[([^\[\]]*)\]/g;
+const SCR_BTNS = /^(?:\s*[（(][^（）()]*[）)]\s*)+$/;
+function scrLine(line) {
+  const parts = []; let last = 0;
+  for (const m of line.matchAll(SCR_PART)) {
+    if (m.index > last) parts.push(h('span', null, line.slice(last, m.index)));
+    const t = m[1] !== undefined ? m[1] : m[2];
+    if (/[▽▼]/.test(t)) parts.push(h('span', {class: 'scr-s'}, h('i', null, '▽')));
+    else if (!t.trim()) parts.push(h('span', {class: 'scr-i', style: 'width:' + Math.min(12, Math.max(2.6, [...t].length * 1.6)) + 'em'}));
+    else parts.push(h('span', {class: 'scr-i txt'}, t.trim()));
+    last = m.index + m[0].length;
+  }
+  if (last < line.length) parts.push(h('span', null, line.slice(last)));
+  return [h('span', {class: 'scr-r'}, parts), last > 0];
+}
+function screenFig(text) {
+  const out = h('div', {class: 'scr', role: 'img', 'aria-label': '画面の図'});
+  String(text || '').split('\n').filter(l => l.trim()).forEach((line, i) => {
+    if (SCR_BTNS.test(line)) { out.append(h('div', {class: 'scr-bs'}, [...line.matchAll(/[（(]([^（）()]*)[）)]/g)].map(m => h('span', {class: 'scr-b'}, m[1].trim() || '\u3000')))); return; }
+    const [row, hasPart] = scrLine(line);
+    if (i === 0 && !hasPart) row.className = 'scr-t';
+    out.append(row);
+  });
+  return out;
+}
+// ---- 部品を押して画面を組み立てる（図で答える設問の解答欄） ----
+// 値は、入れた部品の k を改行でつないだもの。枠の中は、いつも部品の並び順（上から題名・各段・ボタン）で出す
+const PART_TAG = {title: '題名', btn: 'ボタン'};
+const partsVal = (it, val) => { const ks = new Set(String(val || '').split('\n')); return it.parts.filter(q => ks.has(q.k)).map(q => q.k); };
+const partNode = q => q.type === 'title' ? h('span', {class: 'scr-t'}, q.text) : q.type === 'btn' ? h('span', {class: 'scr-b'}, q.text) : scrLine(q.text)[0];
+const partTile = (q, tag, attrs) => h(tag, attrs, PART_TAG[q.type] ? h('span', {class: 'ptag'}, PART_TAG[q.type]) : null, partNode(q));
+// opt.tap があれば枠の中の部品を押して外せる。opt.check があれば、解答例にない部品に「余分」の色を付ける
+function partsFig(it, keys, opt) {
+  const sel = it.parts.filter(q => keys.includes(q.k));
+  if (!sel.length) return h('div', {class: 'scr empty'}, opt.tap ? '部品を押すと、ここに入ります' : '（部品を入れていません）');
+  const out = h('div', {class: 'scr'}); let bs = null;
+  for (const q of sel) {
+    const extra = !!opt.check && !q.ans;
+    let node = partNode(q);
+    if (opt.tap) {
+      node = q.type === 'btn' ? h('button', {type: 'button', class: 'scr-b'}, q.text) : h('button', {type: 'button', class: 'prow'}, node);
+      node.setAttribute('aria-label', q.text.replace(/［[^［］]*］/g, '欄') + ' を外す');
+      node.addEventListener('click', () => opt.tap(q.k));
+    }
+    if (extra) { node.classList.add('px'); node.setAttribute('title', '解答例にない部品'); }
+    if (q.type === 'btn') { if (!bs) { bs = h('div', {class: 'scr-bs'}); out.append(bs); } bs.append(node); }
+    else { bs = null; out.append(extra && !opt.tap ? h('span', {class: 'pxw'}, node, h('span', {class: 'pxt'}, '余分')) : node); }
+  }
+  return out;
+}
+// ---- ○×を入れる表（IPA の解答欄が表の設問） ----
+const GRID_MARKS = ['', '○', '×'];
+function gridVal(it, val) {
+  const rows = String(val || '').split('\n');
+  return it.grid.rows.map((_, r) => { const c = (rows[r] || '').split(','); return it.grid.cols.map((_, k) => GRID_MARKS.includes(c[k]) ? c[k] : ''); });
+}
+function gridPaint(btn, it, r, c, v) { btn.textContent = v || '\u3000'; btn.setAttribute('aria-label', it.grid.rows[r] + '・' + it.grid.cols[c] + '：' + (v || '空欄')); }
+// opt.edit があれば押せるマス、opt.check があれば解答例と比べた色を付ける、どちらもなければ見るだけ
+function gridTable(it, cells, opt) {
+  const g = it.grid;
+  return h('div', {class: 'gridw'}, h('table', {class: 't grid'},
+    h('thead', null, h('tr', null, h('th', {scope: 'col'}, g.corner || ''), g.cols.map(c => h('th', {scope: 'col'}, c)))),
+    h('tbody', null, g.rows.map((name, r) => h('tr', null, h('th', {scope: 'row'}, name), g.cols.map((_, c) => {
+      const v = cells[r][c];
+      if (opt.edit) { const btn = h('button', {type: 'button', class: 'gcell'}); gridPaint(btn, it, r, c, v); btn.addEventListener('click', () => opt.edit(r, c, btn)); return h('td', {class: 'c'}, btn); }
+      return h('td', {class: 'c gshow' + (opt.check ? (!v ? ' none' : v === g.answer[r][c] ? ' ok' : ' ng') : '')}, v || (opt.check ? '－' : ''));
+    }))))));
 }
 const GR = [['o', '○', '正解'], ['d', '△', '部分点'], ['x', '×', '不正解']];
 const GS = {o: '○', d: '△', x: '×'};
@@ -824,6 +1046,44 @@ function itemEl(it) {
       });
       return h('label', {class: (on ? 'on' : '') + (open && !it.openAnswer && ansSet.has(nrm(c)) ? ' is-ans' : '')}, inp, h('span', null, c));
     })));
+  } else if (it.draw && it.parts) {
+    // 図で答える設問：手書きも文字打ちもなしで、部品を押して画面を組み立てる
+    let keys = partsVal(it, val);
+    const frame = h('div'), tray = h('div', {class: 'ptray', role: 'group', 'aria-label': '部品'});
+    const toggle = (k, from) => {
+      keys = keys.includes(k) ? keys.filter(x => x !== k) : it.parts.filter(q => q.k === k || keys.includes(q.k)).map(q => q.k);
+      const rr = touch(id, it.id); if (keys.length) rr.a[it.id] = keys.join('\n'); else delete rr.a[it.id]; saveRec(id);
+      paint();
+      const el = tray.querySelector('[data-k="' + k + '"]'); if (el) el.focus({preventScroll: true});
+    };
+    const paint = () => {
+      frame.replaceChildren(h('div', {class: 'dwcap'}, 'あなたの解答'), partsFig(it, keys, open ? {check: true} : {tap: toggle}));
+      if (!open) tray.replaceChildren(...it.parts.map(q => { const t = partTile(q, 'button', {type: 'button', class: 'ptile', 'data-k': q.k, 'aria-pressed': String(keys.includes(q.k))}); t.addEventListener('click', () => toggle(q.k)); return t; }));
+    };
+    // 部品の一覧を上、解答の枠を下に置く（枠が上だと、部品を入れるたびに一覧が下へずれて、押し間違えるため）
+    if (!open) box.append(h('p', {class: 'dwn'}, '部品を押すと、下の枠（あなたの解答）に入ります。もう一度押すか、枠の中の部品を押すと外れます。答えに要らない部品も混ざっています。'),
+      h('div', {class: 'dwcap'}, '部品（' + it.parts.length + '個）'), tray);
+    box.append(frame);
+    if (open) {
+      const need = it.parts.filter(q => q.ans), miss = need.filter(q => !keys.includes(q.k)), good = keys.filter(k => need.some(q => q.k === k)).length, extra = keys.length - good;
+      if (miss.length) box.append(h('div', {class: 'dwcap'}, '足りない部品'), h('div', {class: 'ptray'}, miss.map(q => partTile(q, 'span', {class: 'ptile miss'}))));
+      box.append(h('div', {class: 'cnt'}, '合っている部品 ' + good + ' / ' + need.length + '・余分 ' + extra + '・足りない ' + miss.length));
+    }
+    paint();
+  } else if (it.draw) {
+    // 図で答える設問：スマホでは手書きも、文字での代わりもできないので、入力欄を出さない。解答例を図で出し、採点ポイントで自己採点する
+    if (!open) box.append(h('p', {class: 'dwn'}, '図で答える設問なので、スマホ版には入力欄がありません。頭の中（か紙）で画面を思い浮かべてから「答えを見る」を押して、解答例の図と採点ポイントで自己採点してください。'));
+  } else if (it.grid) {
+    // IPA の解答欄が表の設問：マスを押して ○ × を入れる。値は「○,×,×」を行ごとに改行でつないだもの
+    const cells = gridVal(it, val);
+    if (!open) {
+      const save = () => { const rr = touch(id, it.id); if (cells.some(r => r.some(Boolean))) rr.a[it.id] = cells.map(r => r.join(',')).join('\n'); else delete rr.a[it.id]; saveRec(id); };
+      box.append(h('p', {class: 'dwn'}, 'マスを押すと、○ → × → 空欄の順に変わります。'),
+        gridTable(it, cells, {edit: (r, c, btn) => { cells[r][c] = GRID_MARKS[(GRID_MARKS.indexOf(cells[r][c]) + 1) % GRID_MARKS.length]; gridPaint(btn, it, r, c, cells[r][c]); save(); }}));
+    } else {
+      const total = it.grid.rows.length * it.grid.cols.length, same = cells.reduce((n, row, r) => n + row.filter((v, c) => v && v === it.grid.answer[r][c]).length, 0);
+      box.append(h('div', {class: 'dwcap'}, 'あなたの解答'), gridTable(it, cells, {check: true}), h('div', {class: 'cnt'}, '解答例と同じマス ' + same + ' / ' + total));
+    }
   } else {
     const isShort = kind === 'short';
     const inp = isShort ? h('input', {type: 'text', class: 'ans-in', id: 'a-' + it.id, 'aria-label': (it._g || '') + ' ' + (it.label || '') + ' の解答', autocomplete: 'off', placeholder: '解答を入力'})
@@ -838,7 +1098,7 @@ function itemEl(it) {
   }
   // 操作
   if (!open) box.append(h('div', {class: 'iact'}, h('button', {type: 'button', class: 'btn main', onclick: () => reveal(it)}, '答えを見る')));
-  if (open) box.append(answerEl(it, val));
+  if (open) box.append(answerEl(it, it.draw || it.grid ? '' : val));
   return box;
 }
 function kwHit(kw, val) {
@@ -854,9 +1114,9 @@ function answerEl(it, val) {
     it.withdrawn ? h('p', {class: 'wd'}, inl(it.withdrawn, ctxQ), h('br'), 'IPA の扱いに合わせて、何を書いても正解（○）にしています。') : null,
     it.openAnswer ? [h('h4', null, '採点の目安'), h('p', {class: 'oa'}, inl(it.openAnswer, ctxQ))] : null,
     h('h4', null, '解答例'),
-    h('div', {class: 'model'}, inl(ansText(it.answer), ctxP)),
+    h('div', {class: 'model'}, it.grid ? gridTable(it, it.grid.answer, {}) : it.draw ? screenFig(ansText(it.answer)) : inl(ansText(it.answer), ctxP)),
     kws.length ? [h('h4', null, '採点ポイント'), h('div', {class: 'kws'}, kws.map(k => h('span', {class: 'kw' + (kwHit(k, val) ? ' hit' : '')}, Array.isArray(k) ? k.join('／') : String(k)))),
-      h('p', {class: 'kwn'}, '✓ は、あなたの解答に同じ語が入っているもの（言い換えは拾えません）')] : null,
+      it.draw || it.grid ? null : h('p', {class: 'kwn'}, '✓ は、あなたの解答に同じ語が入っているもの（言い換えは拾えません）')] : null,
     ex.length ? [h('h4', null, '解説'), h('div', {class: 'expl'}, ex.map(s => h('p', {class: /^【[^】]+】/.test(s) ? 'warn' : null}, inl(s, ctxQ))))] : null,
     h('h4', null, '自己採点'),
     h('div', {class: 'grade', role: 'group', 'aria-label': '自己採点'}, GR.map(([k, m, t]) => h('button', {type: 'button', class: k, 'aria-pressed': r.g[it.id] === k ? 'true' : 'false', onclick: () => grade(it, k)}, h('b', null, m), t))),
@@ -982,7 +1242,7 @@ function openMenu() {
     h('div', {class: 'sep'}),
     h('button', {type: 'button', class: 'mi', role: 'menuitem', onclick: () => { closeMenu(); revealAll(); }}, '残りの答えを全部見る'),
     h('button', {type: 'button', class: 'mi', role: 'menuitem', onclick: () => { closeMenu(); resetAll(); }}, '最初からやり直す'),
-    h('button', {type: 'button', class: 'mi', role: 'menuitem', onclick: () => { closeMenu(); leave(); }}, '一覧に戻る'));
+    h('button', {type: 'button', class: 'mi', role: 'menuitem', onclick: () => { closeMenu(); goList(); }}, '一覧に戻る'));
   document.body.append(scrim, m);
   const bt = $('#pmenu').getBoundingClientRect();
   m.style.top = Math.round(bt.bottom + 6) + 'px';
@@ -1054,8 +1314,19 @@ async function exportFile() {
 }
 async function copyRecords() {
   const text = syncText();
-  try { await navigator.clipboard.writeText(text); noteSync('out'); toast(PWA ? '記録をコピーしました。Claude 版の「ここに貼り付け」の欄に貼り付けると取り込めます' : '記録をコピーしました。スマホ版の「コピーした記録を読み込む」で取り込めます'); }
-  catch (e) { await textDialog('自動でコピーできませんでした。この欄の文字を全部選んでコピーしてください。', text, true); noteSync('out'); }
+  const done = () => { noteSync('out'); toast(PWA ? '記録をコピーしました。Claude 版の「ここに貼り付け」の欄に貼り付けると取り込めます' : '記録をコピーしました。スマホ版の「コピーした記録を読み込む」で取り込めます'); };
+  try { await navigator.clipboard.writeText(text); done(); }
+  catch (e) {
+    if (legacyCopy(text)) { done(); return; }
+    await textDialog('自動でコピーできませんでした。この欄の文字を全部選んでコピーしてください。', text, true); noteSync('out');
+  }
+}
+function legacyCopy(text) {
+  try {
+    const ta = h('textarea', {readonly: true, style: 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0'}); ta.value = text;
+    document.body.append(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy'); ta.remove(); return !!ok;
+  } catch (e) { return false; }
 }
 function textDialog(title, value, readonly) {
   return new Promise(res => {
@@ -1114,10 +1385,10 @@ function syncCard() {
     how.map(t => h('p', {class: 'small', style: 'margin:0 0 6px'}, t)),
     h('p', {class: 'small mute', style: 'margin:0'}, '読み込むときは、小問ごとに新しいほうの記録を残します。どちらで解いた記録も消えず、同じものを 2 回読み込んでも増えません。'),
     h('h3', null, '書き出す'),
-    h('div', {class: 'row'}, h('button', {type: 'button', class: 'btn main', onclick: copyRecords}, '記録をコピー'), h('button', {type: 'button', class: 'btn', onclick: exportFile}, 'ファイルに書き出す')),
+    h('div', {class: 'row'}, h('button', {type: 'button', class: 'btn main', onclick: copyRecords}, '記録をコピー'), (APK ? null : h('button', {type: 'button', class: 'btn', onclick: exportFile}, 'ファイルに書き出す'))),
     h('h3', null, '読み込む'),
-    PWA ? h('div', {class: 'row'}, h('button', {type: 'button', class: 'btn main', onclick: pasteImport}, 'コピーした記録を読み込む'), h('button', {type: 'button', class: 'btn', onclick: () => fin.click()}, 'ファイルから読み込む'))
-        : [pasteBox('ここに貼り付け（スマホは長押し→「貼り付け」、パソコンは Ctrl+V）'), h('div', {class: 'row', style: 'margin-top:8px'}, h('button', {type: 'button', class: 'btn', onclick: () => fin.click()}, 'ファイルから読み込む'))],
+    PWA ? h('div', {class: 'row'}, h('button', {type: 'button', class: 'btn main', onclick: pasteImport}, 'コピーした記録を読み込む'), (APK ? null : h('button', {type: 'button', class: 'btn', onclick: () => fin.click()}, 'ファイルから読み込む')))
+        : [pasteBox('ここに貼り付け（スマホは長押し→「貼り付け」、パソコンは Ctrl+V）'), h('div', {class: 'row', style: 'margin-top:8px'}, (APK ? null : h('button', {type: 'button', class: 'btn', onclick: () => fin.click()}, 'ファイルから読み込む')))],
     fin,
     h('p', {class: 'small mute', id: 'synclast', style: 'margin:10px 0 0'}, syncLastText()));
 }
@@ -1130,32 +1401,69 @@ function showUpdate(w) {
   document.body.append(h('div', {class: 'upd', id: 'upd', role: 'status'}, h('span', null, '新しい版（問題や解説の更新）があります'),
     h('button', {type: 'button', class: 'btn main', onclick: () => { wantReload = true; $('#upd').remove(); w.postMessage('skip'); }}, '更新する')));
 }
-if (PWA) {
+let swState = 'none';  // none（使えない）・wait（保存中）・ok（端末に保存済み。電波なしで開ける）
+if (PWA && !BUNDLED) {
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; if (view === 'home') renderHome(); });
   window.addEventListener('appinstalled', () => { instEv = null; toast('ホーム画面にアプリとして入れました'); if (view === 'home') renderHome(); });
   if ('serviceWorker' in navigator) {
+    const setSw = v => { if (swState !== v) { swState = v; const el = $('#ver'); if (el) el.textContent = verText(); } };
+    setSw(navigator.serviceWorker.controller ? 'ok' : 'wait');
     navigator.serviceWorker.register('sw.js').then(reg => {
       const offer = w => { if (w && navigator.serviceWorker.controller) showUpdate(w); };
       offer(reg.waiting);
-      reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') offer(w); }); });
-    }).catch(() => {});
+      const track = w => { if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') offer(w); else if (w.state === 'activated') setSw('ok'); }); };
+      track(reg.installing);
+      reg.addEventListener('updatefound', () => track(reg.installing));
+      if (reg.active) setSw('ok');
+      // 開くたびに、新しい版がないか自分で確かめる（ブラウザ任せだと、確かめるのが遅れることがある）
+      if (navigator.onLine !== false) reg.update().catch(() => {});
+      // アプリを開いたままでも、表に戻ってきたときに新しい版を探す（1時間に1回まで）
+      let asked = Date.now();
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - asked > 3600e3) { asked = Date.now(); reg.update().catch(() => {}); } });
+    }).catch(() => setSw('none'));
+    navigator.serviceWorker.ready.then(() => setSw('ok')).catch(() => {});
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (wantReload) { wantReload = false; location.reload(); } });
   }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 }
+const verText = () => '版：' + (window.SC_VER || '') + (swState === 'ok' ? '（この端末に保存済み。電波がなくても開けます）' : swState === 'wait' ? '（この端末に保存しているところです）' : '（この端末には保存できていません。開くには電波が要ります）');
 function installCard() {
-  if (!PWA || standalone() || !instEv) return null;
+  if (!PWA || APK || standalone() || !instEv) return null;
   return h('div', {class: 'card'}, h('h2', null, 'アプリとして入れる'),
     h('p', {class: 'small', style: 'margin:0 0 10px'}, 'ホーム画面にアイコンができて、電波がなくても開けるようになります。'),
     h('button', {type: 'button', class: 'btn main', onclick: async () => { const e = instEv; if (!e) return; instEv = null; e.prompt(); try { await e.userChoice; } catch (x) {} renderHome(); }}, 'インストールする'));
 }
 
+// ---- 前の作りのアプリ版からの引き継ぎ ----
+// 前のアプリ版は、記録を file:// 側の保存場所に持っている。枠の最初のページがそれを読み、「#m=…」（base64）に付けてこのページを開く。
+// 取り込むのは1回だけ（2回目からは無視する。こちらで消した記録が、古い記録で戻らないように）
+const HAND = 'sc-pm-handover';
+function takeOver() {
+  const m = /^#m=([A-Za-z0-9+/=]+)$/.exec(location.hash);
+  if (!m) return;
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+  try {
+    if (localStorage.getItem(HAND)) return;
+    const bin = atob(m[1]), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const o = JSON.parse(new TextDecoder().decode(bytes));
+    if (!o || typeof o !== 'object' || !o.recs || typeof o.recs !== 'object') return;
+    const fresh = !localStorage.getItem(LS);
+    let probs = 0;
+    for (const [id, rr] of Object.entries(cleanAll(o.recs))) { const [mm, took] = mergeRec(recs[id], rr); if (took) { recs[id] = mm; probs++; } }
+    if (fresh && o.settings && typeof o.settings === 'object') settings = {...settings, ...o.settings};  // 文字の大きさ・前回の続きなど
+    saveLocal(); localStorage.setItem(HAND, String(Date.now()));
+    if (probs) setTimeout(() => toast('前のアプリの記録を引き継ぎました（' + probs + ' 問）'), 600);
+  } catch (e) {}
+}
+
 // ---- 起動 ----
 async function boot() {
   loadLocal();
+  if (PWA && !BUNDLED) takeOver();
   try {
-    const r = await fetch('data/index.json'); if (!r.ok) throw new Error('index');
-    IDX = await r.json();
+    if (EMB) IDX = EMB.index;
+    else { const r = await fetch('data/index.json'); if (!r.ok) throw new Error('index'); IDX = await r.json(); }
   } catch (e) {
     $('#home').replaceChildren(h('p', {class: 'loading'}, '問題データを読み込めませんでした。ページを開き直してください。'));
     return;
