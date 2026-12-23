@@ -364,7 +364,7 @@ textarea.paste::placeholder{color:var(--mark);opacity:1;font-weight:700}
 <div class="zbody" id="zbody"><img id="zimg" alt=""></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>window.SC_PWA = true; window.SC_VER = "2026-12-23 21:44";</script>
+<script>window.SC_PWA = true; window.SC_VER = "2026-12-23 21:52";</script>
 <script>
 {
 // SHELL：GitHub のサイトから読んだページ（オフライン版）が、Android アプリの枠（WebView）の中で動いているとき。
@@ -534,6 +534,7 @@ const statLine = s => '確認 ' + s.done + ' / ' + s.n + (s.o + s.d + s.x ? '・
 
 // ---- 一覧 ----
 let view = 'home';
+const openMem = {};
 // ジャンル（PC 版の genres.ts と同じ並びと名前）。絞り込みは見え方の設定なので、学習の記録には入れない。
 // 問題を開いて戻っても残り、アプリ（タブ）を閉じると「すべて」に戻る
 const GENRES = [['web', 'Web系'], ['network', 'ネットワーク系'], ['incident', 'インシデント系'], ['dev', '開発・サプライチェーン・マネジメント系'], ['crypto', '暗号・鍵管理系'], ['mgmt', '管理系']];
@@ -609,13 +610,13 @@ function renderHome() {
   out.push(genreBar());
   // 絞り込み中は、当てはまる大問のある回を全部開いておく（閉じた回だけ覚える。ふだんの開閉は変えない）
   const filtering = !!gf.g; let shown = 0;
-  if (!settings.opened || typeof settings.opened !== 'object') settings.opened = {};  // 前の版の open（勝手に覚えた分）は使わない
+  // 回の開閉は保存しない（開いている間だけ覚える）。開き直すと、最後に解いた問題の回だけが開く
   for (const t of IDX.terms) {
     const all = IDX.problems.filter(p => p.term === t.code), ps = all.filter(gMatch);
     if (!ps.length) continue;
     shown += ps.length;
     const tot = ps.reduce((a, p) => { const s = stats(p.id); a.n += s.n; a.d += s.done; return a; }, {n: 0, d: 0});
-    const isOpen = filtering ? !gfClosed.has(t.code) : settings.opened[t.code] !== undefined ? !!settings.opened[t.code] : (lastP ? lastP.term === t.code : t === IDX.terms[0]);
+    const isOpen = filtering ? !gfClosed.has(t.code) : openMem[t.code] !== undefined ? !!openMem[t.code] : (lastP ? lastP.term === t.code : t === IDX.terms[0]);
     const det = h('details', {class: 'term', open: isOpen},
       h('summary', null, h('span', null, h('b', null, t.name), h('span', {class: 'tsum'}, (filtering ? ps.length + ' / ' + all.length : ps.length) + '問・確認 ' + tot.d + ' / ' + tot.n)), h('span', {class: 'chev', 'aria-hidden': 'true'}, '▼')),
       h('div', {class: 'plist'}, ps.map(probCard)));
@@ -624,7 +625,7 @@ function renderHome() {
       if (det.open === was) return;  // 作ったときに出る知らせは、利用者の操作ではないので覚えない
       was = det.open;
       if (filtering) { if (det.open) gfClosed.delete(t.code); else gfClosed.add(t.code); }
-      else { settings.opened[t.code] = det.open; saveState(); }
+      else { openMem[t.code] = det.open; }
     });
     out.push(det);
   }
