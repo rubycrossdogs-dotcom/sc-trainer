@@ -313,6 +313,8 @@ td.gshow.none{color:var(--mute)}
 .chs label.on{border-color:var(--mark);background:var(--tint)}
 .chs input{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:var(--mark)}
 .chs label.is-ans{border-color:var(--ok)}
+.chs label span{min-width:0;overflow-wrap:anywhere}
+.chs label span.ml{white-space:pre-wrap;font-family:"BIZ UDGothic",ui-monospace,monospace;font-size:.88em;line-height:1.7}
 .iact{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
 .rvt{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:40px;color:var(--mute);margin-left:auto;padding-left:6px;cursor:pointer}
 .item.rvon .rvt{color:var(--ink);font-weight:700}
@@ -364,7 +366,7 @@ textarea.paste::placeholder{color:var(--mark);opacity:1;font-weight:700}
 <div class="zbody" id="zbody"><img id="zimg" alt=""></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>window.SC_PWA = true; window.SC_VER = "2026-12-24 09:13";</script>
+<script>window.SC_PWA = true; window.SC_VER = "2026-12-24 22:01";</script>
 <script>
 {
 // SHELL：GitHub のサイトから読んだページ（オフライン版）が、Android アプリの枠（WebView）の中で動いているとき。
@@ -404,6 +406,16 @@ const lv = v => LV[v] || v || '';
 const nrm = s => String(s ?? '').normalize('NFKC').toLowerCase().replace(/[\s　、。，．,.・「」『』（）()]/g, '');
 const flat = p => p.groups.flatMap(g => g.items.map(it => ({...it, _g: g.label})));
 const ansText = a => Array.isArray(a) ? a.join('\n') : String(a ?? '');
+// 選択式の解答の持ち方：choice は選んだ選択肢そのもの、multi は選んだ選択肢を解答群の順に改行でつないだもの。
+// 選択肢そのものが複数行のことがある（ソースコードなど）ので、choice は改行で分けない（分けると、選んだ印も正解の印も出なくなる）
+const pickedOf = (it, val) => { const v = String(val ?? ''); return it.kind === 'choice' ? (v ? [v] : []) : v.split('\n').filter(Boolean); };
+const rightOf = it => {
+  const a = ansText(it.answer), cs = Array.isArray(it.choices) ? it.choices : [];
+  const whole = cs.filter(c => nrm(c) === nrm(a));
+  if (it.kind === 'choice' || whole.length) return whole;
+  const set = new Set(a.split('\n').map(nrm).filter(Boolean));
+  return cs.filter(c => set.has(nrm(c)));
+};
 const countChars = s => String(s || '').replace(/\s/g, '').length;
 const CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
 const BLANK_RE = /［[ 　]([^［］]{1,4})[ 　]］/;
@@ -1037,9 +1049,8 @@ function itemEl(it) {
     h('label', {class: 'rvt'}, rv, '復習')));
   if (it.prompt) box.append(h('p', {class: 'ip'}, inl(it.prompt, ctxQ)));
   // 解答欄
-  const ansSet = new Set(ansText(it.answer).split('\n').map(x => nrm(x)).filter(Boolean));
   if ((kind === 'choice' || kind === 'multi') && Array.isArray(it.choices)) {
-    const picked = String(val).split('\n').filter(Boolean);
+    const picked = pickedOf(it, val), right = open && !it.openAnswer ? rightOf(it) : [];
     box.append(h('div', {class: 'chs', role: kind === 'choice' ? 'radiogroup' : 'group', 'aria-label': '選択肢'}, it.choices.map(c => {
       const on = picked.includes(c);
       const inp = h('input', {type: kind === 'choice' ? 'radio' : 'checkbox', name: 'c-' + it.id, value: c, checked: on, disabled: open});
@@ -1050,7 +1061,7 @@ function itemEl(it) {
         touch(id, it.id).a[it.id] = next; saveRec(id);
         for (const l of box.querySelectorAll('.chs label')) l.classList.toggle('on', l.querySelector('input').checked);
       });
-      return h('label', {class: (on ? 'on' : '') + (open && !it.openAnswer && ansSet.has(nrm(c)) ? ' is-ans' : '')}, inp, h('span', null, c));
+      return h('label', {class: (on ? 'on' : '') + (right.includes(c) ? ' is-ans' : '')}, inp, h('span', {class: c.includes('\n') ? 'ml' : null}, c));
     })));
   } else if (it.draw && it.parts) {
     // 図で答える設問：手書きも文字打ちもなしで、部品を押して画面を組み立てる
@@ -1114,11 +1125,14 @@ function kwHit(kw, val, it) {
   const alts = Array.isArray(kw) ? kw : String(kw).split(/[／|]/);
   let src = String(val ?? '');
   if (it && (it.kind === 'choice' || it.kind === 'multi') && Array.isArray(it.choices)) {
-    const right = new Set(ansText(it.answer).split('\n'));
-    src = src.split('\n').filter(l => right.has(l)).join('\n');
+    const right = new Set(rightOf(it).map(nrm));
+    src = pickedOf(it, src).filter(c => right.has(nrm(c))).join('\n');
   }
   const v = nrm(src); if (!v) return false;
-  return alts.some(k => { const n = nrm(k); if (!n) return false; return /^\d+$/.test(n) ? new RegExp('(^|\\D)' + n + '(\\D|$)').test(v) : v.includes(n); });
+  // 数字だけの語は、区切り（改行・読点・空白）を消す前の文でも見る。消した文だけで見ると、選んだ「1」と「4」が「14」につながって、どちらにも ✓ が付かなくなる
+  const raw = src.normalize('NFKC');
+  const num = n => { const re = new RegExp('(^|\\D)' + n + '(\\D|$)'); return re.test(raw) || re.test(v); };
+  return alts.some(k => { const n = nrm(k); if (!n) return false; return /^\d+$/.test(n) ? num(n) : v.includes(n); });
 }
 function answerEl(it, val) {
   const r = recOf(cur.id);
