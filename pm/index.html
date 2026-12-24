@@ -364,7 +364,7 @@ textarea.paste::placeholder{color:var(--mark);opacity:1;font-weight:700}
 <div class="zbody" id="zbody"><img id="zimg" alt=""></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>window.SC_PWA = true; window.SC_VER = "2026-12-24 09:08";</script>
+<script>window.SC_PWA = true; window.SC_VER = "2026-12-24 09:13";</script>
 <script>
 {
 // SHELL：GitHub のサイトから読んだページ（オフライン版）が、Android アプリの枠（WebView）の中で動いているとき。
@@ -1128,7 +1128,7 @@ function answerEl(it, val) {
   const chip = k => h('span', {class: 'kw' + (kwHit(k, val, it) ? ' hit' : '')}, Array.isArray(k) ? k.join('／') : String(k));
   // 解答例に入っている語と、入っていない語（別の書き方・順不同のもう一方など）を分けて出す。
   // 分けないと、解答例どおりに書いても ✓ の付かない語が残り、書き漏らしに見えるため
-  const inModel = kws.filter(k => kwHit(k, ansText(it.answer), it));
+  const inModel = it.draw || it.grid ? [] : kws.filter(k => kwHit(k, ansText(it.answer), it));  // 図・表の設問は文字の解答がないので、分けない
   const mainK = inModel.length ? inModel : kws, altK = inModel.length ? kws.filter(k => !inModel.includes(k)) : [];
   return h('div', {class: 'apn'},
     it.withdrawn ? h('p', {class: 'wd'}, inl(it.withdrawn, ctxQ), h('br'), 'IPA の扱いに合わせて、何を書いても正解（○）にしています。') : null,
