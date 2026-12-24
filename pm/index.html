@@ -313,6 +313,8 @@ td.gshow.none{color:var(--mute)}
 .chs label.on{border-color:var(--mark);background:var(--tint)}
 .chs input{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:var(--mark)}
 .chs label.is-ans{border-color:var(--ok)}
+/* 答えを見た直後、自己採点のボタンが画面の下端に来ても、右下の「問題文へ」に隠れないようにする */
+.apn{scroll-margin-bottom:84px}
 .chs label span{min-width:0;overflow-wrap:anywhere}
 .chs label span.ml{white-space:pre-wrap;font-family:"BIZ UDGothic",ui-monospace,monospace;font-size:.88em;line-height:1.7}
 .iact{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
@@ -366,7 +368,7 @@ textarea.paste::placeholder{color:var(--mark);opacity:1;font-weight:700}
 <div class="zbody" id="zbody"><img id="zimg" alt=""></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>window.SC_PWA = true; window.SC_VER = "2026-12-24 22:01";</script>
+<script>window.SC_PWA = true; window.SC_VER = "2026-12-24 22:14";</script>
 <script>
 {
 // SHELL：GitHub のサイトから読んだページ（オフライン版）が、Android アプリの枠（WebView）の中で動いているとき。
@@ -1115,13 +1117,25 @@ function itemEl(it) {
   }
   // 操作
   if (!open) box.append(h('div', {class: 'iact'}, h('button', {type: 'button', class: 'btn main', onclick: () => reveal(it)}, '答えを見る')));
-  if (open) box.append(answerEl(it, it.draw || it.grid ? '' : val));
+  if (open) box.append(answerEl(it, (it.draw || it.grid) && !it.kwc ? '' : val));  // 図・表の設問は文字の解答がない。✓ の条件（kwc）があるときだけ、組み立てた画面・表を渡す
   return box;
 }
 // 採点ポイントの ✓：解答に、その語が入っているか。
 //  ・選択式は、選んだ選択肢のうち正解のものだけを見る（間違いの選択肢の文に、語や記号がたまたま入っていても ✓ にしない）
 //  ・数字だけの語は、ほかの数字の一部になっているものを数えない（「6」は「16」に当たらない）
 function kwHit(kw, val, it) {
+  // 部品・○×の表で答える設問：文字の解答がないので、語ごとの条件（kwc。build.py が extras.json から付ける）で見る。
+  // 条件がないと、全部合っていても ✓ が1つも付かない
+  if (it && it.kwc && (it.parts || it.grid)) {
+    const r = it.kwc[Array.isArray(kw) ? kw.join('／') : String(kw)];
+    if (!r) return false;
+    if (it.parts) { const keys = partsVal(it, val); return keys.length > 0 && (r.has || []).every(k => keys.includes(k)) && !(r.not || []).some(k => keys.includes(k)); }
+    const cells = gridVal(it, val), A = it.grid.answer, same = (i, j) => cells[i][j] !== '' && cells[i][j] === A[i][j];
+    if (Array.isArray(r.cell)) return same(r.cell[0], r.cell[1]);
+    if (Number.isInteger(r.row)) return A[r.row].every((_, j) => same(r.row, j));
+    if (Number.isInteger(r.col)) return A.every((_, i) => same(i, r.col));
+    return false;
+  }
   const alts = Array.isArray(kw) ? kw : String(kw).split(/[／|]/);
   let src = String(val ?? '');
   if (it && (it.kind === 'choice' || it.kind === 'multi') && Array.isArray(it.choices)) {
@@ -1151,7 +1165,7 @@ function answerEl(it, val) {
     h('div', {class: 'model'}, it.grid ? gridTable(it, it.grid.answer, {}) : it.draw ? screenFig(ansText(it.answer)) : inl(ansText(it.answer), ctxP)),
     kws.length ? [h('h4', null, '採点ポイント'), h('div', {class: 'kws'}, mainK.map(chip)),
       altK.length ? [h('p', {class: 'kwn'}, '解答例にはない語（別の書き方など。書いてあれば ✓）'), h('div', {class: 'kws'}, altK.map(chip))] : null,
-      it.draw || it.grid ? null : h('p', {class: 'kwn'}, isCh ? '✓ は、正解の選択肢を選んだときに付きます' : '✓ は、あなたの解答に同じ語が入っているもの（言い換えは拾えません）')] : null,
+      it.kwc ? h('p', {class: 'kwn'}, it.grid ? '✓ は、あなたの表が、その点で解答例と同じときに付きます' : '✓ は、あなたが組み立てた画面が、その点に合っているときに付きます') : it.draw || it.grid ? null : h('p', {class: 'kwn'}, isCh ? '✓ は、正解の選択肢を選んだときに付きます' : '✓ は、あなたの解答に同じ語が入っているもの（言い換えは拾えません）')] : null,
     ex.length ? [h('h4', null, '解説'), h('div', {class: 'expl'}, ex.map(s => h('p', {class: /^【[^】]+】/.test(s) ? 'warn' : null}, inl(s, ctxQ))))] : null,
     h('h4', null, '自己採点'),
     h('div', {class: 'grade', role: 'group', 'aria-label': '自己採点'}, GR.map(([k, m, t]) => h('button', {type: 'button', class: k, 'aria-pressed': r.g[it.id] === k ? 'true' : 'false', onclick: () => grade(it, k)}, h('b', null, m), t))),
