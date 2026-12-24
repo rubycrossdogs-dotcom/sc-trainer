@@ -364,7 +364,7 @@ textarea.paste::placeholder{color:var(--mark);opacity:1;font-weight:700}
 <div class="zbody" id="zbody"><img id="zimg" alt=""></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>window.SC_PWA = true; window.SC_VER = "2026-12-23 21:52";</script>
+<script>window.SC_PWA = true; window.SC_VER = "2026-12-24 09:02";</script>
 <script>
 {
 // SHELL：GitHub のサイトから読んだページ（オフライン版）が、Android アプリの枠（WebView）の中で動いているとき。
@@ -534,6 +534,7 @@ const statLine = s => '確認 ' + s.done + ' / ' + s.n + (s.o + s.d + s.x ? '・
 
 // ---- 一覧 ----
 let view = 'home';
+let reloadAtHome = false;  // 新しい版に切り替わった。一覧に戻ったら開き直す
 const openMem = {};
 // ジャンル（PC 版の genres.ts と同じ並びと名前）。絞り込みは見え方の設定なので、学習の記録には入れない。
 // 問題を開いて戻っても残り、アプリ（タブ）を閉じると「すべて」に戻る
@@ -705,7 +706,7 @@ async function loadProb(id) {
   const p = byId(id); const r = await fetch(p.file); if (!r.ok) throw new Error(id);
   const j = await r.json(); PROB.set(id, j); return j;
 }
-function leave() { savePos(); closeMenu(); saveState(); cur = null; show('home'); renderHome(); window.scrollTo(0, 0); }
+function leave() { savePos(); closeMenu(); saveState(); cur = null; show('home'); renderHome(); window.scrollTo(0, 0); if (reloadAtHome) { reloadAtHome = false; saveLocal(); location.reload(); } }
 // アプリ版：問題を開くときに履歴を1つ積む。端末の「戻る」で、開いているもの（図の拡大・確認・メニュー）を閉じ、なければ一覧に戻る
 function goList() { if (APK && history.state && history.state.p) history.back(); else leave(); }
 if (APK) window.addEventListener('popstate', () => {
@@ -1427,7 +1428,14 @@ if (PWA && !BUNDLED) {
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - asked > 3600e3) { asked = Date.now(); reg.update().catch(() => {}); } });
     }).catch(() => setSw('none'));
     navigator.serviceWorker.ready.then(() => setSw('ok')).catch(() => {});
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (wantReload) { wantReload = false; location.reload(); } });
+    // 新しい版は、Service Worker が自分で切り替わる。画面は、解いている途中で勝手に開き直さない：
+    // 一覧にいればその場で、問題を開いていれば一覧に戻ったときに開き直す。初めて保存したとき（前の版がない）は開き直さない
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (wantReload) { wantReload = false; location.reload(); return; }
+      if (!had) return;
+      if (view === 'home') location.reload(); else reloadAtHome = true;
+    });
   }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 }
