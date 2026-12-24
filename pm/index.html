@@ -364,7 +364,7 @@ textarea.paste::placeholder{color:var(--mark);opacity:1;font-weight:700}
 <div class="zbody" id="zbody"><img id="zimg" alt=""></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>window.SC_PWA = true; window.SC_VER = "2026-12-24 09:02";</script>
+<script>window.SC_PWA = true; window.SC_VER = "2026-12-24 09:08";</script>
 <script>
 {
 // SHELL：GitHub のサイトから読んだページ（オフライン版）が、Android アプリの枠（WebView）の中で動いているとき。
@@ -1107,22 +1107,37 @@ function itemEl(it) {
   if (open) box.append(answerEl(it, it.draw || it.grid ? '' : val));
   return box;
 }
-function kwHit(kw, val) {
-  const v = nrm(val); if (!v) return false;
+// 採点ポイントの ✓：解答に、その語が入っているか。
+//  ・選択式は、選んだ選択肢のうち正解のものだけを見る（間違いの選択肢の文に、語や記号がたまたま入っていても ✓ にしない）
+//  ・数字だけの語は、ほかの数字の一部になっているものを数えない（「6」は「16」に当たらない）
+function kwHit(kw, val, it) {
   const alts = Array.isArray(kw) ? kw : String(kw).split(/[／|]/);
-  return alts.some(k => { const n = nrm(k); return n && v.includes(n); });
+  let src = String(val ?? '');
+  if (it && (it.kind === 'choice' || it.kind === 'multi') && Array.isArray(it.choices)) {
+    const right = new Set(ansText(it.answer).split('\n'));
+    src = src.split('\n').filter(l => right.has(l)).join('\n');
+  }
+  const v = nrm(src); if (!v) return false;
+  return alts.some(k => { const n = nrm(k); if (!n) return false; return /^\d+$/.test(n) ? new RegExp('(^|\\D)' + n + '(\\D|$)').test(v) : v.includes(n); });
 }
 function answerEl(it, val) {
   const r = recOf(cur.id);
   const kws = Array.isArray(it.keywords) ? it.keywords.filter(k => Array.isArray(k) ? k.length : String(k).trim()) : [];
   const ex = String(it.explanation || '').split(/\n+/).filter(s => s.trim());
+  const isCh = (it.kind === 'choice' || it.kind === 'multi') && Array.isArray(it.choices);
+  const chip = k => h('span', {class: 'kw' + (kwHit(k, val, it) ? ' hit' : '')}, Array.isArray(k) ? k.join('／') : String(k));
+  // 解答例に入っている語と、入っていない語（別の書き方・順不同のもう一方など）を分けて出す。
+  // 分けないと、解答例どおりに書いても ✓ の付かない語が残り、書き漏らしに見えるため
+  const inModel = kws.filter(k => kwHit(k, ansText(it.answer), it));
+  const mainK = inModel.length ? inModel : kws, altK = inModel.length ? kws.filter(k => !inModel.includes(k)) : [];
   return h('div', {class: 'apn'},
     it.withdrawn ? h('p', {class: 'wd'}, inl(it.withdrawn, ctxQ), h('br'), 'IPA の扱いに合わせて、何を書いても正解（○）にしています。') : null,
     it.openAnswer ? [h('h4', null, '採点の目安'), h('p', {class: 'oa'}, inl(it.openAnswer, ctxQ))] : null,
     h('h4', null, '解答例'),
     h('div', {class: 'model'}, it.grid ? gridTable(it, it.grid.answer, {}) : it.draw ? screenFig(ansText(it.answer)) : inl(ansText(it.answer), ctxP)),
-    kws.length ? [h('h4', null, '採点ポイント'), h('div', {class: 'kws'}, kws.map(k => h('span', {class: 'kw' + (kwHit(k, val) ? ' hit' : '')}, Array.isArray(k) ? k.join('／') : String(k)))),
-      it.draw || it.grid ? null : h('p', {class: 'kwn'}, '✓ は、あなたの解答に同じ語が入っているもの（言い換えは拾えません）')] : null,
+    kws.length ? [h('h4', null, '採点ポイント'), h('div', {class: 'kws'}, mainK.map(chip)),
+      altK.length ? [h('p', {class: 'kwn'}, '解答例にはない語（別の書き方など。書いてあれば ✓）'), h('div', {class: 'kws'}, altK.map(chip))] : null,
+      it.draw || it.grid ? null : h('p', {class: 'kwn'}, isCh ? '✓ は、正解の選択肢を選んだときに付きます' : '✓ は、あなたの解答に同じ語が入っているもの（言い換えは拾えません）')] : null,
     ex.length ? [h('h4', null, '解説'), h('div', {class: 'expl'}, ex.map(s => h('p', {class: /^【[^】]+】/.test(s) ? 'warn' : null}, inl(s, ctxQ))))] : null,
     h('h4', null, '自己採点'),
     h('div', {class: 'grade', role: 'group', 'aria-label': '自己採点'}, GR.map(([k, m, t]) => h('button', {type: 'button', class: k, 'aria-pressed': r.g[it.id] === k ? 'true' : 'false', onclick: () => grade(it, k)}, h('b', null, m), t))),
