@@ -313,8 +313,6 @@ td.gshow.none{color:var(--mute)}
 .chs label.on{border-color:var(--mark);background:var(--tint)}
 .chs input{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:var(--mark)}
 .chs label.is-ans{border-color:var(--ok)}
-/* 答えを見た直後、自己採点のボタンが画面の下端に来ても、右下の「問題文へ」に隠れないようにする */
-.apn{scroll-margin-bottom:84px}
 .chs label span{min-width:0;overflow-wrap:anywhere}
 .chs label span.ml{white-space:pre-wrap;font-family:"BIZ UDGothic",ui-monospace,monospace;font-size:.88em;line-height:1.7}
 .iact{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
@@ -368,7 +366,7 @@ textarea.paste::placeholder{color:var(--mark);opacity:1;font-weight:700}
 <div class="zbody" id="zbody"><img id="zimg" alt=""></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>window.SC_PWA = true; window.SC_VER = "2026-12-24 22:14";</script>
+<script>window.SC_PWA = true; window.SC_VER = "2026-12-24 22:20";</script>
 <script>
 {
 // SHELL：GitHub のサイトから読んだページ（オフライン版）が、Android アプリの枠（WebView）の中で動いているとき。
@@ -1184,7 +1182,29 @@ function reveal(it) {
   rerender(it); updProg();
   const el = document.getElementById('i-' + it.id);
   const ap = el && el.querySelector('.apn');
-  if (ap) requestAnimationFrame(() => ap.scrollIntoView({block: 'nearest', behavior: reduced() ? 'auto' : 'smooth'}));
+  if (ap) requestAnimationFrame(() => showAnswer(el, ap));
+}
+// 答えを見た直後の画面の位置。
+//  ・解答欄から自己採点までが画面に入りきるなら、全部が見えるところまで動かす
+//  ・入りきらないなら、終わり（自己採点）ではなく、始まり（自分の解答 → 解答例）を上端に置く。
+//    下端にそろえると、解答例を飛ばして、解説の終わりと自己採点のボタンだけが見えてしまう
+function showAnswer(el, ap) {
+  const pane = el.closest('.pane'), behavior = reduced() ? 'auto' : 'smooth';
+  if (!pane) { ap.scrollIntoView({block: 'nearest', behavior}); return; }
+  const ip = el.querySelector(':scope > .ip'), first = (ip && ip.nextElementSibling) || el;   // 解答欄の始まり（設問文の次）
+  const pr = pane.getBoundingClientRect(), H = pane.clientHeight, fr = first.getBoundingClientRect(), ar = ap.getBoundingClientRect();
+  const PAD = 12, FOOT = isSplit() ? 16 : 84;   // FOOT：縦画面では、右下の「問題文へ」のぶんを空ける
+  if (ar.bottom - fr.top + PAD + FOOT <= H) {
+    const over = ar.bottom - (pr.top + H - FOOT);
+    if (over > 0) pane.scrollBy({top: over, behavior});
+    else if (fr.top < pr.top + PAD) pane.scrollBy({top: fr.top - pr.top - PAD, behavior});
+    return;
+  }
+  let top = fr.top - pr.top - PAD;
+  // 上端にそろえると自己採点のボタンがちょうど右下の「問題文へ」に重なる長さのときは、ボタンが画面の下に出るところで止める（重なったままだと押し間違える）
+  const g = isSplit() ? null : ap.querySelector('.grade');
+  if (g) { const gr = g.getBoundingClientRect(), gt = gr.top - pr.top - top, gb = gr.bottom - pr.top - top; if (gb > H - 72 && gt < H) top -= H - gt; }
+  pane.scrollBy({top, behavior});
 }
 function grade(it, k) {
   const r = touch(cur.id, it.id);
