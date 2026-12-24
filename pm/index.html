@@ -296,10 +296,36 @@ td.gshow.none{color:var(--mute)}
 .scr .pxw{display:flex;align-items:center;gap:8px}
 .scr .pxw>.px{flex:1 1 auto;min-width:0}
 .scr .pxt{flex:none;font-size:11px;font-weight:700;color:var(--ng)}
+/* 部品の描き方（IPA の解答例の図・冊子の図と同じ並び） */
+.scr{padding:16px 16px 18px}
+.scr-p{display:grid;gap:5px;min-width:0}
+.scr-r.f{gap:0}
+.scr-r.r{justify-content:flex-end}
+.scr .sp,.scr>.prow:has(.sp){margin-top:.7em}
+.scr-t{margin:.2em 0 .1em}
+.scr-bs{margin-top:1em;padding-right:6px}
+/* 答えを見たあと：あなたの解答と解答例を並べる */
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(316px,100%),1fr));gap:4px 14px;align-items:start}
+.cmp-c{min-width:0}
+.mine{border-radius:10px;padding:8px 12px;background:var(--soft)}
+.model>.scr,.mine>.scr{font-weight:400}
+.scr .pm{outline:1.5px dashed var(--ng);outline-offset:2px;border-radius:4px}
+.scr .pxt.m{color:var(--ng)}
+.scr .pbw{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+.scr-bs{align-items:flex-start}
+/* 印（余分・足りない）は、段の枠の右上に小さく重ねる（横に置くと段が折り返すため） */
+.scr .pxw{position:relative;display:block}
+.scr .pxw>.pxt{position:absolute;right:2px;top:-.95em;padding:0 4px;background:var(--card);border-radius:3px;line-height:1.5}
+.scr .pxw{margin-top:.5em}
+.scr .pxw.sp{margin-top:1.1em}
+/* 部品の一覧では、字下げと段のあきを詰める */
+.ptile .scr-p{gap:2px}
+.ptile .scr-r.f{white-space:normal}
+.ptile .scr-r.r{justify-content:flex-start}
 .ptray{display:flex;flex-wrap:wrap;gap:6px}
 .ptile{display:inline-flex;align-items:center;gap:5px;max-width:100%;min-height:44px;padding:4px 9px;border:1px solid var(--rule);border-radius:10px;background:var(--card);color:var(--ink);font-size:13px;font-weight:400;line-height:1.4;text-align:left}
 .ptile .scr-i{width:2.4em!important;min-width:0;height:1.5em}
-.ptile .scr-s{width:4.6em;height:1.5em}
+.ptile .scr-s{width:4.6em!important;height:1.5em}
 .ptile .scr-b{min-width:0;padding:1px 9px}
 .ptile .scr-r{gap:3px 4px}
 .ptile>.scr-t{margin:0}
@@ -366,7 +392,7 @@ textarea.paste::placeholder{color:var(--mark);opacity:1;font-weight:700}
 <div class="zbody" id="zbody"><img id="zimg" alt=""></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>window.SC_PWA = true; window.SC_VER = "2026-12-24 22:34";</script>
+<script>window.SC_PWA = true; window.SC_VER = "2026-12-24 22:59";</script>
 <script>
 {
 // SHELL：GitHub のサイトから読んだページ（オフライン版）が、Android アプリの枠（WebView）の中で動いているとき。
@@ -992,24 +1018,47 @@ function screenFig(text) {
 // 値は、入れた部品の k を改行でつないだもの。枠の中は、いつも部品の並び順（上から題名・各段・ボタン）で出す
 const PART_TAG = {title: '題名', btn: 'ボタン'};
 const partsVal = (it, val) => { const ks = new Set(String(val || '').split('\n')); return it.parts.filter(q => ks.has(q.k)).map(q => q.k); };
-const partNode = q => q.type === 'title' ? h('span', {class: 'scr-t'}, q.text) : q.type === 'btn' ? h('span', {class: 'scr-b'}, q.text) : scrLine(q.text)[0];
-const partTile = (q, tag, attrs) => h(tag, attrs, PART_TAG[q.type] ? h('span', {class: 'ptag'}, PART_TAG[q.type]) : null, partNode(q));
-// opt.tap があれば枠の中の部品を押して外せる。opt.check があれば、解答例にない部品に「余分」の色を付ける
+// 部品の描き方（q.fig）：IPA の解答例の図・冊子の図と同じ並びにする。改行＝段を分ける、[i:幅]＝入力欄、[s:幅]＝プルダウン（幅は em）、
+// 行頭の >>＝右寄せ、行頭の全角空白＝字下げ。fig がなければ、文字の行（q.text）から描く
+const FIG_PART = /\[(i|s):(\d+(?:\.\d+)?)\]/g;
+function figLine(line) {
+  const right = line.startsWith('>>'); if (right) line = line.slice(2);
+  const row = h('span', {class: 'scr-r f' + (right ? ' r' : '')}); let last = 0;
+  for (const m of line.matchAll(FIG_PART)) {
+    if (m.index > last) row.append(h('span', null, line.slice(last, m.index)));
+    row.append(m[1] === 's' ? h('span', {class: 'scr-s', style: 'width:' + m[2] + 'em'}, h('i', null, '▽')) : h('span', {class: 'scr-i', style: 'width:' + m[2] + 'em'}));
+    last = m.index + m[0].length;
+  }
+  if (last < line.length) row.append(h('span', null, line.slice(last)));
+  return row;
+}
+// tile が真なら、部品の一覧用（字下げを取る）
+const partNode = (q, tile) => q.type === 'title' ? h('span', {class: 'scr-t'}, q.text) : q.type === 'btn' ? h('span', {class: 'scr-b'}, q.text)
+  : q.fig ? h('span', {class: 'scr-p'}, String(q.fig).split('\n').map(l => figLine(tile ? l.replace(/^[\s　]+/, '') : l))) : scrLine(q.text)[0];
+const partTile = (q, tag, attrs) => h(tag, attrs, PART_TAG[q.type] ? h('span', {class: 'ptag'}, PART_TAG[q.type]) : null, partNode(q, true));
+// opt.tap があれば枠の中の部品を押して外せる。opt.label(q) が文字（「余分」「足りない」）を返した部品には、その印を付ける
 function partsFig(it, keys, opt) {
   const sel = it.parts.filter(q => keys.includes(q.k));
-  if (!sel.length) return h('div', {class: 'scr empty'}, opt.tap ? '部品を押すと、ここに入ります' : '（部品を入れていません）');
-  const out = h('div', {class: 'scr'}); let bs = null;
+  if (!sel.length) return h('div', {class: 'scr empty'}, '部品を押すと、ここに入ります');
+  const out = h('div', {class: 'scr', role: opt.tap ? null : 'img', 'aria-label': opt.tap ? null : '画面の図'}); let bs = null;
   for (const q of sel) {
-    const extra = !!opt.check && !q.ans;
+    const lb = opt.label ? opt.label(q) : '';
     let node = partNode(q);
     if (opt.tap) {
       node = q.type === 'btn' ? h('button', {type: 'button', class: 'scr-b'}, q.text) : h('button', {type: 'button', class: 'prow'}, node);
       node.setAttribute('aria-label', q.text.replace(/［[^［］]*］/g, '欄') + ' を外す');
       node.addEventListener('click', () => opt.tap(q.k));
     }
-    if (extra) { node.classList.add('px'); node.setAttribute('title', '解答例にない部品'); }
-    if (q.type === 'btn') { if (!bs) { bs = h('div', {class: 'scr-bs'}); out.append(bs); } bs.append(node); }
-    else { bs = null; out.append(extra && !opt.tap ? h('span', {class: 'pxw'}, node, h('span', {class: 'pxt'}, '余分')) : node); }
+    if (lb) node.classList.add(lb === '余分' ? 'px' : 'pm');
+    if (q.type === 'btn') {
+      if (!bs) { bs = h('div', {class: 'scr-bs'}); out.append(bs); }
+      bs.append(lb ? h('span', {class: 'pbw'}, node, h('span', {class: 'pxt' + (lb === '余分' ? '' : ' m')}, lb)) : node);
+    } else {
+      bs = null;
+      const w = lb ? h('span', {class: 'pxw'}, node, h('span', {class: 'pxt' + (lb === '余分' ? '' : ' m')}, lb)) : node;
+      if (q.sp) w.classList.add('sp');
+      out.append(w);
+    }
   }
   return out;
 }
@@ -1074,19 +1123,14 @@ function itemEl(it) {
       const el = tray.querySelector('[data-k="' + k + '"]'); if (el) el.focus({preventScroll: true});
     };
     const paint = () => {
-      frame.replaceChildren(h('div', {class: 'dwcap'}, 'あなたの解答'), partsFig(it, keys, open ? {check: true} : {tap: toggle}));
+      frame.replaceChildren(h('div', {class: 'dwcap'}, 'あなたの解答'), partsFig(it, keys, {tap: toggle}));
       if (!open) tray.replaceChildren(...it.parts.map(q => { const t = partTile(q, 'button', {type: 'button', class: 'ptile', 'data-k': q.k, 'aria-pressed': String(keys.includes(q.k))}); t.addEventListener('click', () => toggle(q.k)); return t; }));
     };
     // 部品の一覧を上、解答の枠を下に置く（枠が上だと、部品を入れるたびに一覧が下へずれて、押し間違えるため）
     if (!open) box.append(h('p', {class: 'dwn'}, '部品を押すと、下の枠（あなたの解答）に入ります。もう一度押すか、枠の中の部品を押すと外れます。答えに要らない部品も混ざっています。'),
       h('div', {class: 'dwcap'}, '部品（' + it.parts.length + '個）'), tray);
-    box.append(frame);
-    if (open) {
-      const need = it.parts.filter(q => q.ans), miss = need.filter(q => !keys.includes(q.k)), good = keys.filter(k => need.some(q => q.k === k)).length, extra = keys.length - good;
-      if (miss.length) box.append(h('div', {class: 'dwcap'}, '足りない部品'), h('div', {class: 'ptray'}, miss.map(q => partTile(q, 'span', {class: 'ptile miss'}))));
-      box.append(h('div', {class: 'cnt'}, '合っている部品 ' + good + ' / ' + need.length + '・余分 ' + extra + '・足りない ' + miss.length));
-    }
-    paint();
+    // 答えを見たあとは、ここには何も出さない。あなたの解答と解答例の2つの図を、下（answerEl）で並べて比べる
+    if (!open) { box.append(frame); paint(); }
   } else if (it.draw) {
     // 図で答える設問：スマホでは手書きも、文字での代わりもできないので、入力欄を出さない。解答例を図で出し、採点ポイントで自己採点する
     if (!open) box.append(h('p', {class: 'dwn'}, '図で答える設問なので、スマホ版には入力欄がありません。頭の中（か紙）で画面を思い浮かべてから「答えを見る」を押して、解答例の図と採点ポイントで自己採点してください。'));
@@ -1115,7 +1159,7 @@ function itemEl(it) {
   }
   // 操作
   if (!open) box.append(h('div', {class: 'iact'}, h('button', {type: 'button', class: 'btn main', onclick: () => reveal(it)}, '答えを見る')));
-  if (open) box.append(answerEl(it, (it.draw || it.grid) && !it.kwc ? '' : val));  // 図・表の設問は文字の解答がない。✓ の条件（kwc）があるときだけ、組み立てた画面・表を渡す
+  if (open) box.append(answerEl(it, (it.draw || it.grid) && !it.kwc && !it.parts ? '' : val));  // 図・表の設問は文字の解答がない。✓ の条件（kwc）があるときだけ、組み立てた画面・表を渡す
   return box;
 }
 // 採点ポイントの ✓：解答に、その語が入っているか。
@@ -1159,8 +1203,8 @@ function answerEl(it, val) {
   return h('div', {class: 'apn'},
     it.withdrawn ? h('p', {class: 'wd'}, inl(it.withdrawn, ctxQ), h('br'), 'IPA の扱いに合わせて、何を書いても正解（○）にしています。') : null,
     it.openAnswer ? [h('h4', null, '採点の目安'), h('p', {class: 'oa'}, inl(it.openAnswer, ctxQ))] : null,
-    h('h4', null, '解答例'),
-    h('div', {class: 'model'}, it.grid ? gridTable(it, it.grid.answer, {}) : it.draw ? screenFig(ansText(it.answer)) : inl(ansText(it.answer), ctxP)),
+    it.parts ? partsCmp(it, val) : [h('h4', null, '解答例'),
+    h('div', {class: 'model'}, it.grid ? gridTable(it, it.grid.answer, {}) : it.draw ? screenFig(ansText(it.answer)) : inl(ansText(it.answer), ctxP))],
     kws.length ? [h('h4', null, '採点ポイント'), h('div', {class: 'kws'}, mainK.map(chip)),
       altK.length ? [h('p', {class: 'kwn'}, '解答例にはない語（別の書き方など。書いてあれば ✓）'), h('div', {class: 'kws'}, altK.map(chip))] : null,
       it.kwc ? h('p', {class: 'kwn'}, it.grid ? '✓ は、あなたの表が、その点で解答例と同じときに付きます' : '✓ は、あなたが組み立てた画面が、その点に合っているときに付きます') : it.draw || it.grid ? null : h('p', {class: 'kwn'}, isCh ? '✓ は、正解の選択肢を選んだときに付きます' : '✓ は、あなたの解答に同じ語が入っているもの（言い換えは拾えません）')] : null,
@@ -1168,6 +1212,15 @@ function answerEl(it, val) {
     h('h4', null, '自己採点'),
     h('div', {class: 'grade', role: 'group', 'aria-label': '自己採点'}, GR.map(([k, m, t]) => h('button', {type: 'button', class: k, 'aria-pressed': r.g[it.id] === k ? 'true' : 'false', onclick: () => grade(it, k)}, h('b', null, m), t))),
     h('div', {class: 'iact'}, h('button', {type: 'button', class: 'link', onclick: () => redo(it)}, '解き直す'), h('span')));
+}
+// 部品で答える設問の、答えを見たあと：あなたの解答の図と、解答例の図を並べる（幅があれば横に、なければ縦に）。
+// 違いは図の上の印だけで示す（あなたの解答の「余分」＝解答例にない部品、解答例の「足りない」＝あなたが置かなかった部品）。
+// 何も置かずに答えを見たときは、解答例の図だけを出す（空の枠や数は出さない）
+function partsCmp(it, val) {
+  const keys = partsVal(it, val), ansKeys = it.parts.filter(q => q.ans).map(q => q.k);
+  const model = h('div', {class: 'cmp-c'}, h('h4', null, '解答例'), h('div', {class: 'model'}, partsFig(it, ansKeys, {label: q => keys.length && !keys.includes(q.k) ? '足りない' : ''})));
+  if (!keys.length) return model;
+  return h('div', {class: 'cmp'}, h('div', {class: 'cmp-c'}, h('h4', null, 'あなたの解答'), h('div', {class: 'mine'}, partsFig(it, keys, {label: q => q.ans ? '' : '余分'}))), model);
 }
 function rerender(it) {
   const old = document.getElementById('i-' + it.id); if (!old) return;
